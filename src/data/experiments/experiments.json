@@ -1,0 +1,132 @@
+[
+  {
+    "id": "exp-01",
+    "code": "Bài 2 • Nhiệt Phản Ứng",
+    "title": "Xác định nhiệt phản ứng",
+    "shortDesc": "Gồm 4 thí nghiệm: TN1 (Tìm m₀c₀), TN2 (Nhiệt trung hòa HCl + NaOH), TN3 (Nhiệt hòa tan CuSO₄ khan), TN4 (Nhiệt hòa tan NH₄Cl).",
+    "status": "ready",
+    "statusLabel": "Sẵn sàng (TN1–TN4)",
+    "isDemo": true,
+    "demoNote": "Bài 2 gồm 4 thí nghiệm con (TN1–TN4) đã hoàn thiện mô phỏng 2D tương tác.",
+    "objectives": [
+      "TN1: Xác định nhiệt dung của nhiệt lượng kế (m₀c₀).",
+      "TN2: Xác định hiệu ứng nhiệt phản ứng trung hòa HCl 1M và NaOH 1M.",
+      "TN3: Xác định nhiệt hòa tan CuSO₄ khan.",
+      "TN4: Xác định nhiệt hòa tan NH₄Cl tinh thể."
+    ],
+    "theory": "Ở điều kiện đẳng áp, nhiệt lượng tỏa ra (ΔH < 0) hay thu vào (ΔH > 0) chính là biến thiên enthalpy ΔH của phản ứng. Phương trình cân bằng nhiệt: Q = m · c · Δt.",
+    "equation": "(m_nóng · c + m₀c₀)(t₂ - t₃) = m_lạnh · c · (t₃ - t₁)",
+    "equipment": [
+      "Nhiệt lượng kế (chứa Becher 2)",
+      "Becher 1 (100 ml)",
+      "Bình nước thường (50 ml), Bình nước nóng (~60°C, 50 ml)",
+      "Nhiệt kế 100°C, Đũa khuấy thủy tinh"
+    ],
+    "safety": [
+      "Không dùng nhiệt kế thay đũa khuấy vì bầu thủy ngân rất dễ vỡ.",
+      "Cẩn thận khi thao tác với nước nóng ~60°C, axit HCl và kiềm NaOH."
+    ],
+    "subExperiments": [
+      {
+        "id": "tn1",
+        "code": "TN1",
+        "title": "Tìm nhiệt dung nhiệt lượng kế (m₀c₀)",
+        "status": "ready"
+      },
+      {
+        "id": "tn2",
+        "code": "TN2",
+        "title": "Hiệu ứng nhiệt trung hòa HCl và NaOH",
+        "status": "ready"
+      },
+      {
+        "id": "tn3",
+        "code": "TN3",
+        "title": "Xác định nhiệt hòa tan CuSO₄ khan",
+        "status": "ready"
+      },
+      {
+        "id": "tn4",
+        "code": "TN4",
+        "title": "Xác định nhiệt hòa tan NH₄Cl",
+        "status": "ready"
+      }
+    ],
+    "steps": [
+      {
+        "id": 1,
+        "title": "Rót nước thường & Đo t₁",
+        "instruction": "Kéo bình nước thường (50 ml) rót vào Becher 1, cắm nhiệt kế vào Becher 1 và ghi nhận t₁."
+      },
+      {
+        "id": 2,
+        "title": "Rót nước nóng & Đo t₂",
+        "instruction": "Kéo bình nước nóng (~60°C, 50 ml) rót vào Nhiệt lượng kế (Becher 2). Chờ ~2 phút, cắm nhiệt kế vào Nhiệt lượng kế và ghi nhận t₂."
+      },
+      {
+        "id": 3,
+        "title": "Đổ nước lạnh, Khuấy & Đo t₃",
+        "instruction": "Kéo Becher 1 đổ thẳng 50 ml nước lạnh vào Nhiệt lượng kế, kéo đũa khuấy vào khuấy đều và ghi nhận t₃ sau ~2 phút."
+      },
+      {
+        "id": 4,
+        "title": "Tính m₀c₀",
+        "instruction": "Dùng các giá trị t₁, t₂, t₃ vừa đo được để tính m₀c₀ theo phương trình cân bằng nhiệt."
+      }
+    ],
+    "sampleQuiz": [
+      {
+        "id": "q1",
+        "question": "Vì sao phải chờ khoảng 2 phút sau khi rót nước nóng vào nhiệt lượng kế mới ghi nhận t₂?",
+        "options": [
+          "Để nước nóng nguội hẳn về nhiệt độ phòng",
+          "Để thành trong nhiệt lượng kế đạt cân bằng nhiệt với nước nóng",
+          "Để bọt khí bay hơi hết",
+          "Vì nhiệt kế cần 2 phút mới khởi động"
+        ],
+        "correctIndex": 1,
+        "explanation": "Chờ ~2 phút giúp nhiệt lượng kế và nước nóng đạt trạng thái cân bằng nhiệt trước khi trộn."
+      }
+    ]
+  },
+  {
+    "id": "exp-02",
+    "code": "Bài 4 • Động Hóa Học",
+    "title": "Xác định bậc phản ứng",
+    "shortDesc": "Nghiên cứu ảnh hưởng của nồng độ đến tốc độ phản ứng phân hủy Na₂S₂O₃ trong môi trường axit H₂SO₄.",
+    "status": "upcoming",
+    "statusLabel": "Sắp ra mắt",
+    "isDemo": false,
+    "demoNote": "Bài 4 sẽ được nâng cấp theo kiến trúc mới sau khi hoàn thiện Bài 2.",
+    "objectives": [
+      "Xác định bậc phản ứng theo Na₂S₂O₃ (m) và theo H₂SO₄ (n)."
+    ],
+    "theory": "Tốc độ phản ứng trung bình V = k · C_A^m · C_B^n.",
+    "equation": "H₂SO₄ + Na₂S₂O₃ → Na₂SO₄ + H₂SO₃ + S↓",
+    "equipment": ["Ống nghiệm, bình cầu, pipet bầu, buret, đồng hồ bấm giây"],
+    "safety": ["Rửa sạch bình cầu ngay sau mỗi lượt đo."],
+    "subExperiments": [],
+    "steps": [],
+    "sampleQuiz": []
+  },
+  {
+    "id": "exp-03",
+    "code": "Bài 6 • Phân Tích Thể Tích",
+    "title": "Chuẩn độ axit – bazơ",
+    "shortDesc": "Chuẩn độ dung dịch HCl bằng dung dịch chuẩn NaOH 0,1M với chỉ thị phenolphtalein (dùng buret xả bọt khí, pipet bầu 10 ml, erlen).",
+    "status": "upcoming",
+    "statusLabel": "Sắp ra mắt",
+    "isDemo": false,
+    "demoNote": "Bài 6 sẽ được nâng cấp với thao tác buret xả khí về vạch 0/25, pipet bầu + bóng hút 10 ml và bình erlen.",
+    "objectives": [
+      "Thành thạo kỹ thuật buret, pipet bầu + bóng hút và bình erlen."
+    ],
+    "theory": "Tại điểm tương đương: C_A · V_A = C_B · V_B.",
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "equipment": ["Buret, giá đỡ, pipet bầu 10 ml, bóng hút, bình erlen"],
+    "safety": ["Không hút axit, kiềm bằng miệng; luôn dùng bóng hút."],
+    "subExperiments": [],
+    "steps": [],
+    "sampleQuiz": []
+  }
+]
