@@ -1,0 +1,322 @@
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.rp-table th,
+.rp-table td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border-light);
+}
+.rp-table th {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.rp-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rp-input-row input {
+  flex: 1;
+  max-width: 200px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+}
+.truth {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+}
+.truth h4 {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+}
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 52px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.bar {
+  height: 12px;
+  background: var(--ctp-surface0);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s ease;
+}
+.fill--truth {
+  background: var(--ctp-overlay1);
+}
+.fill--good {
+  background: var(--ctp-green);
+}
+.fill--ok {
+  background: var(--ctp-yellow);
+}
+.fill--bad {
+  background: var(--ctp-red);
+}
+.grade {
+  margin-top: 10px;
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.84rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.grade--good {
+  background: color-mix(in srgb, var(--ctp-green) 16%, var(--tint-base));
+  color: var(--ink-green);
+}
+.grade--ok {
+  background: color-mix(in srgb, var(--ctp-yellow) 18%, var(--tint-base));
+  color: var(--ink-yellow);
+}
+.grade--bad {
+  background: color-mix(in srgb, var(--ctp-red) 13%, var(--tint-base));
+  color: var(--ink-red);
+}
+.diag {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 18px;
+  font-size: 0.86rem;
+}
+.exam-pill {
+  margin-left: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ctp-mauve) 13%, var(--tint-base));
+  color: var(--ink-mauve);
+  vertical-align: middle;
+}
+.muted {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.feedback-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.feedback-banner--ok {
+  background: color-mix(in srgb, var(--ctp-green) 8%, var(--tint-base));
+  color: var(--ink-green);
+  border: 1px solid color-mix(in srgb, var(--ctp-green) 35%, var(--tint-base));
+}
+.feedback-banner--warn {
+  background: color-mix(in srgb, var(--ctp-red) 7%, var(--tint-base));
+  color: var(--ink-red);
+  border: 1px solid color-mix(in srgb, var(--ctp-red) 30%, var(--tint-base));
+}
+.action-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.action-btn--primary {
+  background: var(--accent-blue);
+  color: var(--on-accent);
+  border-color: var(--accent-blue);
+}
+.action-btn--primary:hover:not(:disabled) {
+  background: var(--accent-blue-dark);
+}
+.worked {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+}
+.equation-box.tex-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+.worked .tex {
+  display: inline-block;
+  padding: 2px 0;
+}
+
+/* ---------- Khối tự tính từng bước ---------- */
+.cb {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cb-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+.cb-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cb-step {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+.cb-step--ok {
+  border-color: color-mix(in srgb, var(--ctp-green) 35%, var(--tint-base));
+  background: color-mix(in srgb, var(--ctp-green) 8%, var(--tint-base));
+}
+.cb-step--bad {
+  border-color: color-mix(in srgb, var(--ctp-red) 30%, var(--tint-base));
+  background: color-mix(in srgb, var(--ctp-red) 7%, var(--tint-base));
+}
+.cb-step--shown {
+  border-color: color-mix(in srgb, var(--ctp-yellow) 40%, var(--tint-base));
+  background: color-mix(in srgb, var(--ctp-yellow) 9%, var(--tint-base));
+}
+.cb-n {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.cb-step--ok .cb-n {
+  background: var(--accent-green);
+}
+.cb-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cb-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.cb-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.cb-line > .tex {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.cb-ans {
+  color: var(--accent-green);
+}
+.cb-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cb-input input {
+  width: 110px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9rem;
+}
+.cb-unit {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.cb-input button {
+  border: 0;
+  background: var(--accent-blue);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.cb-input button:disabled {
+  opacity: 0.45;
+}
+.cb-bad {
+  font-size: 0.8rem;
+  color: var(--accent-red);
+}
+.cb-shown {
+  font-size: 0.8rem;
+  color: var(--accent-amber);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  font-size: inherit;
+}
+.truth--locked {
+  border-style: dashed;
+  background: transparent;
+}
+.truth--locked h4::before {
+  content: '🔒 ';
+}
+.truth--locked p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.rp-pending {
+  font-family: var(--font-sans, inherit);
+  font-size: 0.8rem;
+}
