@@ -1,366 +1,299 @@
-import React, { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { STEP } from '../../simulation/calorimetryEngine';
+import {
+  BenchBackdrop,
+  BenchLabel,
+  Beaker100,
+  Calorimeter,
+  GraduatedCylinder,
+  LabDefs,
+  RodHolder,
+  Shadow,
+  Steam,
+  StirRod,
+  Thermometer,
+  ThermoStand,
+} from './labParts';
+import { waterColor } from './labGeom';
 
-function getWaterColor(tempC) {
-  if (tempC >= 50) return 'rgba(239, 68, 68, 0.48)';
-  if (tempC >= 35) return 'rgba(245, 158, 11, 0.42)';
-  return 'rgba(56, 189, 248, 0.48)';
-}
+/* ------------------------------------------------------------------ */
+/* Hằng số bố cục (đơn vị viewBox)                                     */
+/* ------------------------------------------------------------------ */
+const W = 960;
+const H = 460;
+const VB_Y = 48; // cắt bớt khoảng trống phía trên
+const VB_H = H - VB_Y;
+const BENCH_Y = 380;
 
-export default function Exp1BenchSvg({
-  state,
-  onPourRoomWater,
-  onPourHotWater,
-  onPourColdWater,
-  onMoveThermometer,
-  onStirCalorimeter,
-}) {
-  const {
-    thermometerLocation,
-    isStirring,
-    outerBeakerVolumeMl,
-    outerBeakerTempC,
-    calorimeterVolumeMl,
-    calorimeterTempC,
-  } = state;
+const REST = {
+  hotCyl: { x: 70, y: BENCH_Y },
+  tapCyl: { x: 160, y: BENCH_Y },
+  beaker1: { x: 320, y: BENCH_Y },
+  thermometer: { x: 800, y: 330 },
+  stirRod: { x: 885, y: 372 },
+};
 
+const CAL = { x: 560, top: 192, bottom: BENCH_Y };
+const ZONES = {
+  beaker1: { x1: 262, x2: 378, y1: 236, y2: BENCH_Y },
+  calorimeter: { x1: 462, x2: 658, y1: 120, y2: BENCH_Y },
+};
+
+const THERMO_IN = {
+  beaker1: { x: 338, y: 368 },
+  calorimeter: { x: 604, y: 360 },
+};
+const STIR_IN = { x: 520, y: 364 };
+
+const POUR_MS = 1500;
+
+const CAL_INNER_BOTTOM = 366;
+
+const inZone = (z, p) => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2;
+
+/* ------------------------------------------------------------------ */
+/* Bàn thí nghiệm                                                      */
+/* ------------------------------------------------------------------ */
+
+const DROP_RULES = {
+  tapCyl: { beaker1: 'POUR_TAP_TO_B1' },
+  hotCyl: { calorimeter: 'POUR_HOT_TO_CAL' },
+  beaker1: { calorimeter: 'POUR_B1_TO_CAL' },
+  stirRod: { calorimeter: 'STIR' },
+};
+
+const POUR_POSE = {
+  tapCyl: { mouth: { x: 18, y: -170 }, to: { x: 306, y: 226 }, angle: 104, stream: { x2: 306, target: 'beaker1' } },
+  hotCyl: { mouth: { x: 18, y: -170 }, to: { x: 556, y: 150 }, angle: 104, stream: { x2: 556, target: 'calorimeter' } },
+  beaker1: { mouth: { x: 56, y: -121 }, to: { x: 560, y: 150 }, angle: 98, stream: { x2: 560, target: 'calorimeter' } },
+};
+
+export default function Exp1BenchSvg({ state, onAction, guideTarget }) {
   const svgRef = useRef(null);
-  const [dragging, setDragging] = useState(null);
-  const [pouringAnim, setPouringAnim] = useState(null); // null | 'toBecher1' | 'hotToBecher2' | 'coldToBecher2'
+  const [drag, setDrag] = useState(null); // { id, x, y, ox, oy, px, py }
+  const [pour, setPour] = useState(null); // { id }
+  const [stirVisual, setStirVisual] = useState(false);
+  const timers = useRef([]);
 
-  const triggerPourAnim = (kind, callback) => {
-    setPouringAnim(kind);
-    callback?.();
-    setTimeout(() => setPouringAnim(null), 950);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+
+  const toSvg = (e) => {
+    const r = svgRef.current.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * W) / r.width, y: VB_Y + ((e.clientY - r.top) * VB_H) / r.height };
   };
 
-  const getSvgPoint = (e) => {
-    const svg = svgRef.current;
-    if (!svg) return { x: 0, y: 0 };
-    const rect = svg.getBoundingClientRect();
-    const scaleX = 860 / rect.width;
-    const scaleY = 380 / rect.height;
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY,
-    };
-  };
-
-  const handlePointerDown = (id, baseX, baseY) => (e) => {
+  const startDrag = (id, base) => (e) => {
+    if (pour) return;
     e.stopPropagation();
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    const pt = getSvgPoint(e);
-    setDragging({ id, x: baseX, y: baseY, offsetX: pt.x - baseX, offsetY: pt.y - baseY });
+    svgRef.current.setPointerCapture?.(e.pointerId);
+    const p = toSvg(e);
+    setDrag({ id, x: base.x, y: base.y, ox: p.x - base.x, oy: p.y - base.y, px: p.x, py: p.y });
   };
 
-  const handlePointerMove = (e) => {
-    if (!dragging) return;
-    const pt = getSvgPoint(e);
-    setDragging((prev) =>
-      prev ? { ...prev, x: pt.x - prev.offsetX, y: pt.y - prev.offsetY } : null
-    );
+  const moveDrag = (e) => {
+    if (!drag) return;
+    const p = toSvg(e);
+    setDrag((d) => d && { ...d, x: p.x - d.ox, y: p.y - d.oy, px: p.x, py: p.y });
   };
 
-  const handlePointerUp = () => {
-    if (!dragging) return;
-    const { id, x, y } = dragging;
+  // Điểm dùng để xét thả: bầu nhiệt kế / đầu đũa = gốc toạ độ; vật chứa = con trỏ
+  const probePoint = (d) => (d.id === 'thermometer' || d.id === 'stirRod' ? { x: d.x, y: d.y } : { x: d.px, y: d.py });
 
-    // Tâm Becher ngoài ~ (253, 235), Tâm Nhiệt lượng kế ~ (485, 225)
-    const nearOuter = Math.hypot(x - 253, y - 235) < 95;
-    const nearCal = Math.hypot(x - 485, y - 225) < 110;
-
-    if (id === 'roomBottle' && nearOuter) {
-      triggerPourAnim('toBecher1', onPourRoomWater);
-    } else if (id === 'hotBottle' && nearCal) {
-      triggerPourAnim('hotToBecher2', onPourHotWater);
-    } else if (id === 'outerBeaker' && nearCal) {
-      triggerPourAnim('coldToBecher2', onPourColdWater);
-    } else if (id === 'thermometer') {
-      // Kiểm tra theo vị trí bầu thủy ngân (x + 4.5, y + 162)
-      const bulbX = x + 4.5;
-      const bulbY = y + 162;
-      const bulbInOuter = bulbX >= 185 && bulbX <= 325 && bulbY >= 150 && bulbY <= 315;
-      const bulbInCal = bulbX >= 390 && bulbX <= 580 && bulbY >= 130 && bulbY <= 315;
-      if (bulbInOuter) onMoveThermometer?.('outerBeaker');
-      else if (bulbInCal) onMoveThermometer?.('calorimeter');
-      else onMoveThermometer?.(null);
-    } else if (id === 'stirRod') {
-      const tipX = x + 12;
-      const tipY = y + 155;
-      const tipInCal = tipX >= 390 && tipX <= 580 && tipY >= 130 && tipY <= 315;
-      if (tipInCal) onStirCalorimeter?.();
+  const hoverZone = (() => {
+    if (!drag) return null;
+    const p = probePoint(drag);
+    if (drag.id === 'thermometer') {
+      if (inZone(ZONES.beaker1, p)) return 'beaker1';
+      if (inZone(ZONES.calorimeter, p)) return 'calorimeter';
+      return null;
     }
+    const rules = DROP_RULES[drag.id] || {};
+    return Object.keys(rules).find((z) => inZone(ZONES[z], p)) || null;
+  })();
 
-    setDragging(null);
+  const endDrag = () => {
+    if (!drag) return;
+    const { id } = drag;
+    const zone = hoverZone;
+    setDrag(null);
+
+    if (id === 'thermometer') {
+      onAction({ type: 'MOVE_THERMOMETER', target: zone });
+      return;
+    }
+    const actionType = zone && DROP_RULES[id]?.[zone];
+    if (!actionType) return;
+    const ok = onAction({ type: actionType });
+    if (!ok) return;
+    if (id === 'stirRod') {
+      setStirVisual(true);
+      later(() => setStirVisual(false), 2600);
+    } else if (POUR_POSE[id]) {
+      setPour({ id });
+      later(() => setPour(null), POUR_MS);
+    }
   };
 
-  const outerLiquidHeight = outerBeakerVolumeMl > 0 ? 58 : 0;
-  const calLiquidHeight =
-    calorimeterVolumeMl >= 100 ? 86 : calorimeterVolumeMl >= 50 ? 46 : 0;
+  /* --------------------------- Trạng thái hiển thị ------------------ */
+  const { beaker1, cal, thermometer, step, params } = state;
+  const tapCylMl = step > STEP.POUR_TAP ? 0 : 50;
+  const hotCylMl = cal.volumeMl > 0 ? 0 : 50;
 
-  const hotBottlePos =
-    dragging?.id === 'hotBottle'
-      ? { x: dragging.x, y: dragging.y, rot: 0 }
-      : pouringAnim === 'hotToBecher2'
-      ? { x: 405, y: 72, rot: 42 }
-      : { x: 42, y: 75, rot: 0 };
-  const roomBottlePos =
-    dragging?.id === 'roomBottle'
-      ? { x: dragging.x, y: dragging.y, rot: 0 }
-      : pouringAnim === 'toBecher1'
-      ? { x: 175, y: 92, rot: 42 }
-      : { x: 42, y: 195, rot: 0 };
-  const outerBeakerPos =
-    dragging?.id === 'outerBeaker'
-      ? { x: dragging.x, y: dragging.y, rot: 0 }
-      : pouringAnim === 'coldToBecher2'
-      ? { x: 350, y: 78, rot: 40 }
-      : { x: 205, y: 175, rot: 0 };
+  const poseOf = (id) => {
+    if (drag?.id === id) return { transform: `translate(${drag.x}px, ${drag.y}px)`, dragging: true };
+    if (pour?.id === id) {
+      const p = POUR_POSE[id];
+      return {
+        transform: `translate(${p.to.x}px, ${p.to.y}px) rotate(${p.angle}deg) translate(${-p.mouth.x}px, ${-p.mouth.y}px)`,
+        pouring: true,
+      };
+    }
+    const r = REST[id];
+    return { transform: `translate(${r.x}px, ${r.y}px)` };
+  };
 
-  const defaultThermPos =
-    thermometerLocation === 'outerBeaker'
-      ? { x: 268, y: 112 }
-      : thermometerLocation === 'calorimeter'
-      ? { x: 510, y: 95 }
-      : { x: 675, y: 90 };
-  const thermPos =
-    dragging?.id === 'thermometer' ? { x: dragging.x, y: dragging.y } : defaultThermPos;
+  const thermoPose = (() => {
+    if (drag?.id === 'thermometer') return { x: drag.x, y: drag.y, dragging: true };
+    const loc = thermometer.location;
+    return loc ? THERMO_IN[loc] : REST.thermometer;
+  })();
 
-  const defaultStirPos = isStirring ? { x: 472, y: 115 } : { x: 765, y: 95 };
-  const stirPos =
-    dragging?.id === 'stirRod' ? { x: dragging.x, y: dragging.y } : defaultStirPos;
+  const rodPose = drag?.id === 'stirRod' ? { x: drag.x, y: drag.y } : stirVisual ? STIR_IN : REST.stirRod;
 
-  const activeTemp =
-    thermometerLocation === 'outerBeaker'
-      ? outerBeakerTempC
-      : thermometerLocation === 'calorimeter'
-      ? calorimeterTempC
-      : null;
+    const calSteam = cal.volumeMl > 0 ? (cal.waterC - 42) / 18 : 0;
+
+  const pourStream = pour && POUR_POSE[pour.id]?.stream;
+  const streamColor =
+    pour?.id === 'hotCyl' ? waterColor(params.hotWater, 0.85) : waterColor(params.tapWater, 0.85);
+  const streamBottom = pourStream?.target === 'beaker1' ? BENCH_Y - 30 : CAL_INNER_BOTTOM - 40;
+
+  const zoneValid = (z) => {
+    if (!drag) return false;
+    if (drag.id === 'thermometer') return true;
+    return Boolean(DROP_RULES[drag.id]?.[z]);
+  };
+
+  const draggable = (id, extra = '') =>
+    `bench-item ${drag?.id === id ? 'is-dragging' : ''} ${guideTarget === id ? 'is-guided' : ''} ${extra}`;
 
   return (
     <svg
       ref={svgRef}
-      viewBox="0 0 860 380"
-      className="exp1-bench-svg"
+      viewBox={`0 ${VB_Y} ${W} ${VB_H}`}
+      className="bench-svg"
       role="img"
-      aria-label="Bàn thí nghiệm đo nhiệt lượng 2D"
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      style={{ touchAction: 'none', userSelect: 'none' }}
+      aria-label="Bàn thí nghiệm xác định nhiệt dung nhiệt lượng kế"
+      onPointerMove={moveDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={() => setDrag(null)}
     >
-      {/* Nền & Mặt bàn thí nghiệm trải dài */}
-      <rect x="0" y="0" width="860" height="295" fill="#f8fafc" />
-      <rect x="0" y="295" width="860" height="85" fill="#cbd5e1" />
-      <line x1="0" y1="295" x2="860" y2="295" stroke="#94a3b8" strokeWidth="3" />
+      <LabDefs />
+      <BenchBackdrop width={W} height={H} benchY={BENCH_Y} />
 
-      <text x="340" y="24" textAnchor="middle" fill="#64748b" fontSize="12">
-        Giữ chuột kéo thả bình nước, becher, nhiệt kế và đũa khuấy trực tiếp trên bàn
-      </text>
+      <Shadow x={REST.hotCyl.x} y={BENCH_Y} rx={34} />
+      <Shadow x={REST.tapCyl.x} y={BENCH_Y} rx={34} />
+      <Shadow x={REST.beaker1.x} y={BENCH_Y} rx={60} />
+      <Shadow x={CAL.x} y={BENCH_Y + 1} rx={115} />
 
-      {/* Bảng hiển thị nhiệt độ ở góc trên bên phải khi dùng nhiệt kế */}
-      {activeTemp !== null && (
-        <g transform="translate(665, 14)">
-          <rect x="0" y="0" width="180" height="46" rx="8" fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
-          <text x="12" y="18" fill="#94a3b8" fontSize="10" fontWeight="600">
-            {thermometerLocation === 'outerBeaker' ? 'NHIỆT ĐỘ BECHER 1' : 'NHIỆT ĐỘ BECHER 2 (NLK)'}
-          </text>
-          <text x="12" y="38" fill="#38bdf8" fontSize="18" fontWeight="bold" fontFamily="monospace">
-            {activeTemp.toFixed(1)} °C
-          </text>
-        </g>
-      )}
-
-      {/* 1. Bình nước nóng (~60°C) */}
-      <g
-        transform={`translate(${hotBottlePos.x}, ${hotBottlePos.y}) rotate(${hotBottlePos.rot}, 27, 40)`}
-        onPointerDown={handlePointerDown('hotBottle', hotBottlePos.x, hotBottlePos.y)}
-        style={{ cursor: 'grab', transition: dragging?.id === 'hotBottle' ? 'none' : 'transform 0.35s ease' }}
-      >
-        <rect x="0" y="14" width="54" height="66" rx="8" fill="#fee2e2" stroke="#dc2626" strokeWidth="2" />
-        <rect x="17" y="4" width="20" height="12" rx="2" fill="#fca5a5" stroke="#dc2626" strokeWidth="1.5" />
-        <rect x="4" y="34" width="46" height="42" rx="4" fill="rgba(239, 68, 68, 0.45)" />
-        <text x="27" y="56" textAnchor="middle" fill="#7f1d1d" fontSize="10" fontWeight="bold">~60°C</text>
-        <text x="27" y="94" textAnchor="middle" fill="#991b1b" fontSize="10" fontWeight="600">Nước nóng</text>
-      </g>
-
-      {/* 2. Bình nước thường (50 ml) */}
-      <g
-        transform={`translate(${roomBottlePos.x}, ${roomBottlePos.y}) rotate(${roomBottlePos.rot}, 27, 40)`}
-        onPointerDown={handlePointerDown('roomBottle', roomBottlePos.x, roomBottlePos.y)}
-        style={{ cursor: 'grab', transition: dragging?.id === 'roomBottle' ? 'none' : 'transform 0.35s ease' }}
-      >
-        <rect x="0" y="14" width="54" height="66" rx="8" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
-        <rect x="17" y="4" width="20" height="12" rx="2" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.5" />
-        <rect x="4" y="34" width="46" height="42" rx="4" fill="rgba(56, 189, 248, 0.45)" />
-        <text x="27" y="56" textAnchor="middle" fill="#0c4a6e" fontSize="10" fontWeight="bold">50 ml</text>
-        <text x="27" y="94" textAnchor="middle" fill="#0369a1" fontSize="10" fontWeight="600">Nước thường</text>
-      </g>
-
-      {/* 3. Becher ngoài (dạng hơi chữ nhật + có mũi rót) */}
-      <g
-        transform={`translate(${outerBeakerPos.x}, ${outerBeakerPos.y}) rotate(${outerBeakerPos.rot}, 48, 60)`}
-        onPointerDown={handlePointerDown('outerBeaker', outerBeakerPos.x, outerBeakerPos.y)}
-        style={{
-          cursor: outerBeakerVolumeMl > 0 ? 'grab' : 'pointer',
-          transition: dragging?.id === 'outerBeaker' ? 'none' : 'transform 0.35s ease',
-        }}
-      >
-        <path
-          d="M 0 6 L 0 112 Q 0 120 8 120 L 88 120 Q 96 120 96 112 L 96 16 L 108 4 L 92 4 L 88 6 Z"
-          fill="rgba(255, 255, 255, 0.85)"
-          stroke="#475569"
-          strokeWidth="2.5"
-        />
-        <line x1="6" y1="62" x2="22" y2="62" stroke="#64748b" strokeWidth="1.5" />
-        <text x="26" y="66" fontSize="10" fill="#475569">50 ml</text>
-        <line x1="6" y1="22" x2="22" y2="22" stroke="#64748b" strokeWidth="1.5" />
-        <text x="26" y="26" fontSize="10" fill="#475569">100 ml</text>
-
-        {outerLiquidHeight > 0 && (
+      {/* Vùng thả */}
+      {Object.entries(ZONES).map(([z, r]) =>
+        zoneValid(z) ? (
           <rect
-            x="3"
-            y={117 - outerLiquidHeight}
-            width="90"
-            height={outerLiquidHeight}
-            rx="3"
-            fill={getWaterColor(outerBeakerTempC)}
-            style={{ transition: 'all 0.35s ease' }}
+            key={z}
+            x={r.x1}
+            y={r.y1}
+            width={r.x2 - r.x1}
+            height={r.y2 - r.y1 - 4}
+            rx="14"
+            className={`drop-zone ${hoverZone === z ? 'drop-zone--hot' : ''}`}
           />
-        )}
+        ) : null
+      )}
 
-        <text x="48" y="142" textAnchor="middle" fill="#1e293b" fontSize="12" fontWeight="600">
-          Becher 1 ({outerBeakerVolumeMl} ml)
-        </text>
+      <g transform={`translate(800, ${BENCH_Y})`}>
+        <ThermoStand height={BENCH_Y - 52} />
+      </g>
+      <g transform={`translate(885, ${BENCH_Y + 2})`}>
+        <RodHolder />
       </g>
 
-      {/* 4. Nhiệt lượng kế (dạng hơi chữ nhật) */}
-      <g>
-        <rect
-          x="405"
-          y="150"
-          width="160"
-          height="145"
-          rx="8"
-          fill="#e2e8f0"
-          stroke="#334155"
-          strokeWidth="3"
-        />
-        <rect
-          x="427"
-          y="164"
-          width="116"
-          height="120"
-          rx="5"
-          fill="#ffffff"
-          stroke="#64748b"
-          strokeWidth="2"
-        />
-
-        {calLiquidHeight > 0 && (
-          <rect
-            x="429"
-            y={282 - calLiquidHeight}
-            width="112"
-            height={calLiquidHeight}
-            rx="3"
-            fill={getWaterColor(calorimeterTempC)}
-            style={{ transition: 'all 0.35s ease' }}
-          />
-        )}
-
-        {calorimeterVolumeMl > 0 && calorimeterTempC >= 45 && (
-          <g stroke="#94a3b8" strokeWidth="2" fill="none" opacity="0.6">
-            <path d="M460 144 Q455 129 463 116" />
-            <path d="M485 142 Q491 126 483 112" />
-            <path d="M510 144 Q505 129 513 116" />
-          </g>
-        )}
-
-        <text x="485" y="317" textAnchor="middle" fill="#1e293b" fontSize="12" fontWeight="600">
-          Nhiệt lượng kế • Becher 2 ({calorimeterVolumeMl} ml)
-        </text>
+      <g transform={`translate(${CAL.x}, ${BENCH_Y})`}>
+        <Calorimeter volumeMl={cal.volumeMl} color={waterColor(cal.waterC, 0.85)} />
       </g>
+      <Steam x={CAL.x} y={CAL.top - 22} intensity={calSteam} />
 
-      {/* Hiệu ứng tia nước chảy khớp từ miệng bình vào lòng bình đích */}
-      {pouringAnim === 'toBecher1' && (
-        <g>
-          <path
-            d="M 226 112 Q 248 150 248 245"
-            className="pour-stream"
-            stroke="#38bdf8"
-            strokeWidth="6"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <ellipse cx="248" cy="246" rx="14" ry="4" className="pour-splash" fill="none" stroke="#38bdf8" strokeWidth="2" />
-        </g>
-      )}
-      {pouringAnim === 'hotToBecher2' && (
-        <g>
-          <path
-            d="M 456 92 Q 482 135 482 240"
-            className="pour-stream"
-            stroke="#ef4444"
-            strokeWidth="6"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <ellipse cx="482" cy="242" rx="14" ry="4" className="pour-splash" fill="none" stroke="#ef4444" strokeWidth="2" />
-        </g>
-      )}
-      {pouringAnim === 'coldToBecher2' && (
-        <g>
-          <path
-            d="M 442 118 Q 475 155 478 235"
-            className="pour-stream"
-            stroke="#38bdf8"
-            strokeWidth="6"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <ellipse cx="478" cy="236" rx="16" ry="4" className="pour-splash" fill="none" stroke="#38bdf8" strokeWidth="2" />
-        </g>
-      )}
-
-      {/* 5. Nhiệt kế (tách riêng, đặt vào bình nào thì nằm yên ở đó) */}
+      {/* ---- Becher 1 ---- */}
       <g
-        transform={`translate(${thermPos.x}, ${thermPos.y})`}
-        onPointerDown={handlePointerDown('thermometer', thermPos.x, thermPos.y)}
-        style={{ cursor: 'grab' }}
+        className={draggable('beaker1', beaker1.volumeMl > 0 ? '' : 'is-static')}
+        style={{ transform: poseOf('beaker1').transform }}
+        onPointerDown={beaker1.volumeMl > 0 ? startDrag('beaker1', REST.beaker1) : undefined}
       >
-        <rect x="0" y="0" width="9" height="160" rx="4.5" fill="#e2e8f0" stroke="#334155" strokeWidth="1.5" />
-        <circle cx="4.5" cy="162" r="7" fill="#ef4444" />
-        <rect x="3" y="42" width="3" height="118" fill="#ef4444" />
-        {!thermometerLocation && (
-          <text x="4.5" y="185" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="600">
-            Nhiệt kế
-          </text>
-        )}
+        <Beaker100 volumeMl={beaker1.volumeMl} color={waterColor(beaker1.tempC)} />
       </g>
 
-      {/* 6. Đũa khuấy (tạm thời: kéo vào NLK xoay 2s rồi tự về chỗ) */}
+      {/* ---- Ống đong ---- */}
       <g
-        transform={`translate(${stirPos.x}, ${stirPos.y})`}
-        onPointerDown={handlePointerDown('stirRod', stirPos.x, stirPos.y)}
-        style={{ cursor: 'grab', transition: dragging?.id === 'stirRod' ? 'none' : 'transform 0.35s ease' }}
+        className={draggable('hotCyl', hotCylMl ? '' : 'is-empty')}
+        style={{ transform: poseOf('hotCyl').transform }}
+        onPointerDown={hotCylMl ? startDrag('hotCyl', REST.hotCyl) : undefined}
       >
-        <g className={isStirring ? 'stir-rod-active' : ''}>
-          <line
-            x1="12"
-            y1="0"
-            x2="12"
-            y2="155"
-            stroke="#0ea5e9"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="0" r="5" fill="#0284c7" />
-        </g>
-        {!isStirring && (
-          <text x="12" y="175" textAnchor="middle" fill="#0369a1" fontSize="11" fontWeight="600">
-            Đũa khuấy
-          </text>
-        )}
+        <GraduatedCylinder volumeMl={hotCylMl} color={waterColor(params.hotWater)} label="~60°C" accent="#dc2626" />
       </g>
+      {hotCylMl > 0 && !pour && drag?.id !== 'hotCyl' && <Steam x={REST.hotCyl.x + 2} y={BENCH_Y - 182} intensity={0.45} />}
+      <g
+        className={draggable('tapCyl', tapCylMl ? '' : 'is-empty')}
+        style={{ transform: poseOf('tapCyl').transform }}
+        onPointerDown={tapCylMl ? startDrag('tapCyl', REST.tapCyl) : undefined}
+      >
+        <GraduatedCylinder volumeMl={tapCylMl} color={waterColor(params.tapWater)} label="Thường" accent="#0284c7" />
+      </g>
+
+      {/* Dòng chảy khi rót */}
+      {pourStream && (
+        <g key={pour.id}>
+          <path
+            className="pour-stream"
+            d={`M ${POUR_POSE[pour.id].to.x} ${POUR_POSE[pour.id].to.y} C ${pourStream.x2 + 4} ${POUR_POSE[pour.id].to.y + 40}, ${pourStream.x2 + 2} ${streamBottom - 40}, ${pourStream.x2 + 2} ${streamBottom}`}
+            stroke={streamColor}
+            strokeWidth="7"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <ellipse className="pour-splash" cx={pourStream.x2 + 2} cy={streamBottom} rx="16" ry="4" fill="none" stroke={streamColor} strokeWidth="2" />
+        </g>
+      )}
+
+      {/* ---- Nhiệt kế ---- */}
+      <g
+        className={draggable('thermometer')}
+        style={{ transform: `translate(${thermoPose.x}px, ${thermoPose.y}px)` }}
+        onPointerDown={startDrag('thermometer', thermoPose)}
+      >
+        <Thermometer tempC={thermometer.tempC} />
+      </g>
+
+      {/* ---- Đũa khuấy ---- */}
+      <g
+        className={draggable('stirRod')}
+        style={{ transform: `translate(${rodPose.x}px, ${rodPose.y}px)` }}
+        onPointerDown={startDrag('stirRod', rodPose)}
+      >
+        <StirRod active={stirVisual} />
+      </g>
+
+      {/* Nhãn trên mép bàn */}
+      {[
+        { x: REST.hotCyl.x, t: 'Nước nóng' },
+        { x: REST.tapCyl.x + 6, t: 'Nước thường' },
+        { x: REST.beaker1.x, t: `Becher 1 · ${beaker1.volumeMl} ml` },
+        { x: CAL.x, t: `Nhiệt lượng kế · ${cal.volumeMl} ml` },
+        { x: 800, t: 'Nhiệt kế' },
+        { x: 885, t: 'Đũa khuấy' },
+      ].map((l) => (
+        <BenchLabel key={l.t} x={l.x} y={BENCH_Y + 36} text={l.t} />
+      ))}
     </svg>
   );
 }

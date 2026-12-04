@@ -1,348 +1,207 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Exp1BenchSvg from '../Equipment/Exp1BenchSvg';
 import {
-  EXP1_PHASES,
+  EXP1_CONSTANTS,
+  EXP1_STEPS,
+  STEP,
   applyExp1Action,
   createInitialExp1State,
-  stepTemperature,
+  createSessionParams,
+  isThermometerSettled,
+  stopwatchElapsed,
+  tickExp1,
 } from '../../simulation/calorimetryEngine';
-import './Exp1Workspace.css';
+import { Banner, ChartCard, LabLayout, LabToolbar, Notebook, ProcedurePanel, StopwatchHud, ThermoCard } from './LabKit';
 
-export default function Exp1Workspace({ onCompleteLab }) {
-  const [state, setState] = useState(() => createInitialExp1State());
-  const [examMode, setExamMode] = useState(false);
-  const [speedMultiplier, setSpeedMultiplier] = useState(10);
-  const [feedback, setFeedback] = useState({
-    ok: true,
-    text: 'Bàn thí nghiệm đã sẵn sàng. Kéo bình nước thường vào Becher 1 để bắt đầu.',
-  });
+const TICK_MS = 50;
 
-  const dispatch = (action) => {
-    const { nextState, valid, message } = applyExp1Action(state, action);
-    setState(nextState);
-    setFeedback({ ok: valid, text: message });
-  };
+const PHASE_OF = [0, 0, 1, 1, 2, 2, 2, 3];
+const STEPS = EXP1_STEPS.map((s, i) => ({ ...s, phase: PHASE_OF[i] }));
+const PHASES = ['Đo nhiệt độ nước thường (t₁)', 'Rót nước nóng, chờ 2 phút, đo t₂', 'Đổ nước lạnh, khuấy, chờ 2 phút, đo t₃'];
+
+const RECORD_ROWS = [
+  { key: 't1', label: 't₁', unit: '°C', desc: 'Nước thường trong Becher 1', step: STEP.T1 },
+  { key: 't2', label: 't₂', unit: '°C', desc: 'Nước nóng trong NLK sau ~2 phút', step: STEP.T2 },
+  { key: 't3', label: 't₃', unit: '°C', desc: 'Hỗn hợp cân bằng sau ~2 phút', step: STEP.T3 },
+];
+
+const LEGEND = [
+  { label: 'Becher 1', color: '#0284c7' },
+  { label: 'Nhiệt lượng kế', color: '#dc2626' },
+  { label: 'Không khí', color: '#94a3b8' },
+];
+
+function guideTargetFor(state) {
+  const loc = state.thermometer.location;
+  switch (state.step) {
+    case STEP.POUR_TAP:
+      return 'tapCyl';
+    case STEP.T1:
+      return loc === 'beaker1' ? null : 'thermometer';
+    case STEP.POUR_HOT:
+      return 'hotCyl';
+    case STEP.T2:
+      return loc === 'calorimeter' ? null : 'thermometer';
+    case STEP.POUR_COLD:
+      return loc === 'beaker1' ? 'thermometer' : 'beaker1';
+    case STEP.STIR:
+      return 'stirRod';
+    case STEP.T3:
+      return loc === 'calorimeter' ? null : 'thermometer';
+    default:
+      return null;
+  }
+}
+
+/** `lab` = { ambient, trueM0c0 } dùng chung với TN2–TN4 (cùng một nhiệt lượng kế). */
+function freshState(lab) {
+  const p = createSessionParams();
+  if (lab) {
+    p.ambient = lab.ambient;
+    p.tapWater = Number((lab.ambient - (0.4 + Math.random())).toFixed(2));
+    p.trueM0c0 = lab.trueM0c0;
+  }
+  return createInitialExp1State(p);
+}
+
+export default function Exp1Workspace({ lab, onCompleteLab }) {
+  const [mode, setMode] = useState('practice');
+  const [state, setState] = useState(() => freshState(lab));
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  const [speed, setSpeed] = useState(5);
+  const [showValue, setShowValue] = useState(false);
+  const [inputs, setInputs] = useState({});
+  const [feedback, setFeedback] = useState({ ok: true, text: 'Bắt đầu: ' + EXP1_STEPS[0].text });
+
+  const exam = mode === 'exam';
 
   useEffect(() => {
-    if (!state.timerRunning) return;
-    const intervalMs = 200;
-    const id = setInterval(() => {
-      setState((prev) => {
-        if (!prev.timerRunning) return prev;
-        const dt = (intervalMs / 1000) * speedMultiplier;
-        const nextSeconds = Math.min(
-          prev.timerTargetSeconds,
-          Number((prev.timerSeconds + dt).toFixed(1))
-        );
-        const nextCalTemp = stepTemperature(
-          prev.calorimeterTempC,
-          prev.calorimeterTargetTempC,
-          dt,
-          prev.isStirring
-        );
-        return {
-          ...prev,
-          timerSeconds: nextSeconds,
-          calorimeterTempC: nextCalTemp,
-          timerRunning: nextSeconds < prev.timerTargetSeconds,
-        };
-      });
-    }, intervalMs);
+    const id = setInterval(() => setState((s) => tickExp1(s, (TICK_MS / 1000) * speed)), TICK_MS);
     return () => clearInterval(id);
-  }, [state.timerRunning, speedMultiplier]);
+  }, [speed]);
 
-  const handleFastForwardWait = () => {
-    setState((prev) => ({
-      ...prev,
-      timerSeconds: prev.timerTargetSeconds,
-      calorimeterTempC: prev.calorimeterTargetTempC,
-      timerRunning: false,
-    }));
-    setFeedback({ ok: true, text: 'Đã tua nhanh 2 phút chờ cân bằng nhiệt.' });
+  const dispatch = (action) => {
+    const { nextState, valid, message } = applyExp1Action(stateRef.current, action, mode);
+    stateRef.current = nextState;
+    setState(nextState);
+    if (message) setFeedback({ ok: valid, text: message });
+    return valid;
   };
 
-  const handleReset = () => {
-    setState(createInitialExp1State());
+  const reset = (nextMode = mode) => {
+    const fresh = freshState(lab);
+    stateRef.current = fresh;
+    setState(fresh);
+    setInputs({});
+    setShowValue(false);
     setFeedback({
       ok: true,
-      text: 'Đã đặt lại bàn thí nghiệm. Kéo bình nước thường vào Becher 1 để bắt đầu.',
+      text: nextMode === 'exam' ? 'Chế độ thi: tự thực hiện đúng quy trình. Mọi sai sót ảnh hưởng đến số liệu và được chấm ở cuối.' : 'Bắt đầu: ' + EXP1_STEPS[0].text,
     });
   };
 
-  const handleStirCalorimeter = () => {
-    const { nextState, valid, message } = applyExp1Action(state, {
-      type: 'TOGGLE_STIR',
-      force: true,
+  const switchMode = (m) => {
+    if (m === mode) return;
+    setMode(m);
+    reset(m);
+  };
+
+  const elapsed = stopwatchElapsed(state);
+  const stopwatchOn = state.stopwatchStart !== null;
+  const waitTarget = EXP1_CONSTANTS.WAIT_DURATION_SEC;
+  const waitDone = elapsed >= waitTarget;
+  const waiting = stopwatchOn && !waitDone && [STEP.T2, STEP.STIR, STEP.T3].includes(state.step);
+
+  const finish = () => {
+    const r = state.records;
+    onCompleteLab?.({
+      t1: r.t1.value,
+      t2: r.t2.value,
+      t3: r.t3.value,
+      records: r,
+      trueM0c0: state.params.trueM0c0,
+      params: state.params,
+      mistakes: state.mistakes,
+      samples: state.samples,
+      events: state.events,
+      examMode: exam,
     });
-    setState(nextState);
-    setFeedback({ ok: valid, text: message });
-    if (valid) {
-      setTimeout(() => {
-        setState((prev) => ({ ...prev, isStirring: false }));
-      }, 2000);
-    }
   };
 
-  const handleFinishExperiment = () => {
-    if (onCompleteLab) {
-      onCompleteLab({
-        t1: state.t1,
-        t2: state.t2,
-        t3: state.t3,
-        mistakes: state.mistakes,
-        actionHistory: state.actionHistory,
-        examMode,
-      });
-    }
-  };
+  const marks = RECORD_ROWS.filter((r) => state.records[r.key]).map((r) => ({
+    t: state.records[r.key].at,
+    T: state.records[r.key].value,
+    label: r.label,
+  }));
 
-  const showTimer =
-    state.timerRunning ||
-    state.phase === EXP1_PHASES.WAIT_2MIN_T2 ||
-    state.phase === EXP1_PHASES.STIR_AND_WAIT_T3;
-
-  const checklist = [
-    {
-      id: 1,
-      label: 'Kéo bình nước thường (50 ml) rót vào Becher 1',
-      done: state.outerBeakerVolumeMl > 0 || state.t1 !== null,
-    },
-    {
-      id: 2,
-      label: 'Cắm nhiệt kế vào Becher 1 và ghi nhận t₁',
-      done: state.t1 !== null,
-    },
-    {
-      id: 3,
-      label: 'Kéo bình nước nóng (~60°C) rót vào Becher 2 (NLK)',
-      done: state.calorimeterVolumeMl >= 50,
-    },
-    {
-      id: 4,
-      label: 'Chờ ~2 phút, cắm nhiệt kế vào Becher 2 (NLK) và ghi t₂',
-      done: state.t2 !== null,
-    },
-    {
-      id: 5,
-      label: 'Kéo Becher 1 đổ thẳng 50 ml nước lạnh vào Becher 2 (NLK)',
-      done: state.calorimeterVolumeMl >= 100,
-    },
-    {
-      id: 6,
-      label: 'Kéo đũa khuấy vào nhiệt lượng kế để khuấy đều',
-      done: state.hasStirred && state.phase === EXP1_PHASES.STIR_AND_WAIT_T3 || state.t3 !== null,
-    },
-    {
-      id: 7,
-      label: 'Chờ ~2 phút và ghi nhận nhiệt độ cân bằng t₃',
-      done: state.t3 !== null,
-    },
-  ];
-
-  const firstPendingIdx = checklist.findIndex((item) => !item.done);
+  const activeRow = RECORD_ROWS.find((r) => r.step === state.step || (exam && r.key === 't3' && state.step === STEP.STIR));
+  const thermoWhere = { beaker1: 'Becher 1', calorimeter: 'Nhiệt lượng kế' }[state.thermometer.location] ?? 'Giá đỡ (không khí)';
 
   return (
-    <div className="exp1-layout">
-      {/* Giữa: Bàn thí nghiệm 2D trải dài */}
-      <section className="exp1-panel exp1-center">
-        <div
-          className={`feedback-banner ${
-            feedback.ok ? 'feedback-banner--ok' : 'feedback-banner--warn'
-          }`}
-        >
-          {feedback.text}
-        </div>
-
-        <Exp1BenchSvg
-          state={state}
-          onPourRoomWater={() => dispatch({ type: 'ADD_ROOM_TEMP_WATER' })}
-          onPourHotWater={() => dispatch({ type: 'ADD_HOT_WATER_TO_CALORIMETER' })}
-          onPourColdWater={() => dispatch({ type: 'POUR_COLD_WATER_TO_CALORIMETER' })}
-          onMoveThermometer={(target) => dispatch({ type: 'MOVE_THERMOMETER', target })}
-          onStirCalorimeter={handleStirCalorimeter}
+    <LabLayout
+      toolbar={
+        <LabToolbar
+          title={state.step >= STEP.DONE ? 'Hoàn thành – xem kết quả' : `Bước ${state.step + 1}: ${EXP1_STEPS[state.step].short}`}
+          mode={mode}
+          onMode={switchMode}
+          stepIndex={state.step}
+          stepCount={EXP1_STEPS.length - 1}
+          speed={speed}
+          onSpeed={setSpeed}
+          onReset={() => reset()}
         />
-
-        <div className="center-actions">
-          <button
-            type="button"
-            className="action-btn action-btn--primary"
-            onClick={() => dispatch({ type: 'RECORD_T1' })}
-            disabled={state.t1 !== null}
-          >
-            Ghi nhận t₁
-          </button>
-
-          <button
-            type="button"
-            className="action-btn action-btn--primary"
-            onClick={() => dispatch({ type: 'RECORD_T2' })}
-            disabled={state.t2 !== null}
-          >
-            Ghi nhận t₂
-          </button>
-
-          <button
-            type="button"
-            className="action-btn action-btn--primary"
-            onClick={() => dispatch({ type: 'RECORD_T3' })}
-            disabled={state.t3 !== null}
-          >
-            Ghi nhận t₃
-          </button>
-
-          {state.phase === EXP1_PHASES.CALCULATION && (
-            <button
-              type="button"
-              className="action-btn action-btn--primary"
-              onClick={handleFinishExperiment}
-            >
-              Chuyển sang Tính toán →
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* Cột phải: Checklist quy trình & Bảng số liệu */}
-      <aside className="exp1-panel exp1-right">
-        <div className="exam-toggle">
-          <span>Chế độ Thi (Ẩn hướng dẫn)</span>
-          <input
-            type="checkbox"
-            checked={examMode}
-            onChange={(e) => setExamMode(e.target.checked)}
-            aria-label="Bật/tắt Chế độ Thi"
+      }
+      procedure={<ProcedurePanel phases={PHASES} steps={STEPS} stepIndex={state.step} exam={exam} />}
+      stage={
+        <>
+          <div className="stage-card">
+            <Banner feedback={feedback} />
+            <div className="bench-wrap">
+              <Exp1BenchSvg state={state} onAction={dispatch} guideTarget={exam ? null : guideTargetFor(state)} />
+              <StopwatchHud
+                on={stopwatchOn}
+                elapsed={elapsed}
+                target={waitTarget}
+                skip={waiting ? { label: 'Tua đến 2:00', onClick: () => setState((s) => tickExp1(s, waitTarget - stopwatchElapsed(s) + 1)) } : null}
+              />
+            </div>
+          </div>
+          <ChartCard samples={state.samples} marks={marks} events={state.events} now={state.simTime} legend={LEGEND} />
+        </>
+      }
+      side={
+        <>
+          <ThermoCard
+            tempC={state.thermometer.tempC}
+            settled={isThermometerSettled(state)}
+            where={thermoWhere}
+            exam={exam}
+            showValue={showValue}
+            onShowValue={setShowValue}
           />
-        </div>
-
-        {!examMode ? (
-          <div>
-            <h3>Quy trình thực hiện</h3>
-            <ul className="checklist">
-              {checklist.map((item, idx) => {
-                const isActive = idx === firstPendingIdx;
-                return (
-                  <li
-                    key={item.id}
-                    className={`checklist-item ${
-                      item.done
-                        ? 'checklist-item--done'
-                        : isActive
-                        ? 'checklist-item--active'
-                        : ''
-                    }`}
-                  >
-                    <span>{item.done ? '☑' : '☐'}</span>
-                    <span>{item.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ) : (
-          <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-            <h3>Đang bật Chế độ Thi</h3>
-            <p>
-              Hướng dẫn từng bước đã được ẩn. Hãy tự thực hiện đúng trình tự. Số lỗi
-              thao tác: {state.mistakes.length}
-            </p>
-          </div>
-        )}
-
-        <div>
-          <h3>Bảng số liệu trực tiếp</h3>
-          <table className="measurements-table">
-            <thead>
-              <tr>
-                <th>Ký hiệu</th>
-                <th>Mô tả</th>
-                <th>Giá trị</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>t₁</td>
-                <td>Nước nhiệt độ phòng</td>
-                <td>{state.t1 !== null ? `${state.t1} °C` : '—'}</td>
-              </tr>
-              <tr>
-                <td>t₂</td>
-                <td>Nước nóng (~2 phút)</td>
-                <td>{state.t2 !== null ? `${state.t2} °C` : '—'}</td>
-              </tr>
-              <tr>
-                <td>t₃</td>
-                <td>Cân bằng (~2 phút)</td>
-                <td>{state.t3 !== null ? `${state.t3} °C` : '—'}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </aside>
-
-      {/* Dưới: Đồng hồ (chỉ hiện khi cần) & Làm lại */}
-      <section className="exp1-panel exp1-bottom">
-        {showTimer ? (
-          <div className="timer-box">
-            <div className="timer-display">
-              Đồng hồ: {Math.floor(state.timerSeconds)}s / {state.timerTargetSeconds}s
-            </div>
-            <div className="timer-controls">
-              <button
-                type="button"
-                className="action-btn"
-                onClick={() =>
-                  setState((prev) => ({ ...prev, timerRunning: !prev.timerRunning }))
-                }
-              >
-                {state.timerRunning ? 'Tạm dừng' : 'Tiếp tục'}
-              </button>
-              <button
-                type="button"
-                className="action-btn"
-                onClick={() =>
-                  setState((prev) => ({ ...prev, timerSeconds: 0, timerRunning: false }))
-                }
-              >
-                Đặt lại giờ
-              </button>
-              <button
-                type="button"
-                className="action-btn"
-                onClick={() => setSpeedMultiplier(1)}
-                disabled={speedMultiplier === 1}
-              >
-                1x
-              </button>
-              <button
-                type="button"
-                className="action-btn"
-                onClick={() => setSpeedMultiplier(10)}
-                disabled={speedMultiplier === 10}
-              >
-                10x
-              </button>
-              <button
-                type="button"
-                className="action-btn"
-                onClick={handleFastForwardWait}
-                disabled={!state.timerRunning}
-              >
-                Tua nhanh 2 phút
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-            Đồng hồ bấm giờ sẽ tự động xuất hiện khi vào bước chờ 2 phút.
-          </div>
-        )}
-
-        <div>
-          <button type="button" className="action-btn" onClick={handleReset}>
-            Làm lại
-          </button>
-        </div>
-      </section>
-    </div>
+          <Notebook
+            rows={RECORD_ROWS}
+            records={state.records}
+            activeKey={activeRow?.key}
+            inputs={inputs}
+            onInput={(k, v) => setInputs((p) => ({ ...p, [k]: v }))}
+            onSubmit={(k) => dispatch({ type: 'RECORD', key: k, value: (inputs[k] ?? '').replace(',', '.') })}
+            footer={
+              <>
+                {exam && state.mistakes.length > 0 && <p className="muted nb-foot">Đã ghi nhận {state.mistakes.length} lỗi thao tác.</p>}
+                {state.step === STEP.DONE && (
+                  <button type="button" className="primary-btn" onClick={finish}>
+                    Xem kết quả & tính m₀c₀ →
+                  </button>
+                )}
+              </>
+            }
+          />
+        </>
+      }
+    />
   );
 }
