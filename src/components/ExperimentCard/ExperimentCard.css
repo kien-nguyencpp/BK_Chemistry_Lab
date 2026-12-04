@@ -1,47 +1,85 @@
 .exp-card {
+  --acc: var(--ctp-blue);
+  position: relative;
+  overflow: hidden;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.exp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--acc), color-mix(in srgb, var(--acc) 30%, transparent));
+}
+.exp-card::after {
+  content: '';
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  right: -70px;
+  top: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%);
+  pointer-events: none;
 }
 
 .exp-card:hover {
-  border-color: var(--accent-blue);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--acc) 55%, var(--border-light));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--acc) 16%, transparent), var(--shadow-sm);
+  transform: translateY(-3px);
 }
 
-.exp-card-header {
+.exp-card-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: 4px;
+}
+
+.exp-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, transparent);
+  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1.4);
+}
+.exp-card:hover .exp-icon {
+  transform: rotate(-8deg) scale(1.06);
 }
 
 .exp-code {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent-blue-dark);
-  background-color: var(--accent-blue-light);
-  padding: 3px 9px;
-  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--acc) 80%, var(--ctp-text));
+  white-space: nowrap;
 }
 
 .exp-status {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .exp-status--ready {
   background-color: var(--accent-green-light);
-  color: var(--accent-green);
+  color: var(--ink-green);
 }
 
 .exp-status--soon {
@@ -52,12 +90,12 @@
 .exp-title {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-strong);
   line-height: 1.35;
 }
 
 .exp-desc {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   flex: 1;
 }
@@ -67,8 +105,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-light);
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--border-light);
 }
 
 .exp-demo-tag {
@@ -79,19 +118,12 @@
 .exp-progress-tag {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--accent-green);
+  color: var(--ink-green);
 }
 
-.exp-card-header {
-  flex-wrap: wrap;
-  row-gap: 6px;
+.btn-arrow {
+  transition: transform 0.2s ease;
 }
-.exp-code,
-.exp-status {
-  white-space: nowrap;
-}
-.exp-code,
-.exp-status {
-  font-size: 0.72rem;
-  padding: 3px 8px;
+.exp-card:hover .btn-arrow {
+  transform: translateX(3px);
 }

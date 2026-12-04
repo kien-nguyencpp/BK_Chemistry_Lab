@@ -74,7 +74,7 @@ function IndicatorScale({ active }) {
                 {INDICATORS[k].range}
               </div>
             </strong>
-            <div className="ind-bar" style={{ background: grad(k), border: '1px solid #e2e8f0' }} />
+            <div className="ind-bar" style={{ background: grad(k), border: '1px solid var(--border-light)' }} />
           </div>
         ))}
         <div className="ind-axis">
@@ -293,10 +293,10 @@ export default function TitrationWorkspace({ subId, lab, onCompleteLab }) {
                 <h3>Đường cong chuẩn độ: pH theo V NaOH</h3>
                 <div className="legend">
                   <span>
-                    <i style={{ background: '#dc2626' }} /> Điểm đã ghi
+                    <i style={{ background: 'var(--ctp-red)' }} /> Điểm đã ghi
                   </span>
                   <span>
-                    <i style={{ background: '#f59e0b' }} /> V hiện tại
+                    <i style={{ background: 'var(--ctp-yellow)' }} /> V hiện tại
                   </span>
                 </div>
               </div>

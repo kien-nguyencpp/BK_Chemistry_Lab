@@ -1,4 +1,4 @@
-const LOC_COLOR = { beaker1: '#0284c7', b1: '#0284c7', calorimeter: '#dc2626', cal: '#dc2626', null: '#94a3b8' };
+const LOC_COLOR = { beaker1: 'var(--ctp-blue)', b1: 'var(--ctp-blue)', calorimeter: 'var(--ctp-red)', cal: 'var(--ctp-red)', null: 'var(--text-muted)' };
 
 /**
  * Đồ thị nhiệt độ nhiệt kế theo thời gian.
@@ -46,24 +46,24 @@ export default function TempChart({ samples, marks = [], events = [], now, width
 
   return (
     <svg width="100%" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Đồ thị nhiệt độ theo thời gian">
-      <rect x={pad.l} y={pad.t} width={iw} height={ih} fill="#f8fafc" stroke="#e2e8f0" />
+      <rect x={pad.l} y={pad.t} width={iw} height={ih} fill="var(--bg-subtle)" stroke="var(--border-light)" />
       {yTicks.map((v) => (
         <g key={v}>
-          <line x1={pad.l} x2={pad.l + iw} y1={y(v)} y2={y(v)} stroke="#e2e8f0" />
-          <text x={pad.l - 5} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#64748b">
+          <line x1={pad.l} x2={pad.l + iw} y1={y(v)} y2={y(v)} stroke="var(--border-light)" />
+          <text x={pad.l - 5} y={y(v) + 3} textAnchor="end" fontSize="9" fill="var(--text-muted)">
             {v}
           </text>
         </g>
       ))}
       {xTicks.map((v) => (
-        <text key={v} x={x(v)} y={height - 8} textAnchor="middle" fontSize="9" fill="#64748b">
+        <text key={v} x={x(v)} y={height - 8} textAnchor="middle" fontSize="9" fill="var(--text-muted)">
           {Math.round(v / 60)}′
         </text>
       ))}
       {events
         .filter((e) => e.t >= tMin && !e.label.startsWith('Ghi'))
         .map((e, i) => (
-          <line key={i} x1={x(e.t)} x2={x(e.t)} y1={pad.t} y2={pad.t + ih} stroke="#cbd5e1" strokeDasharray="3 3" />
+          <line key={i} x1={x(e.t)} x2={x(e.t)} y1={pad.t} y2={pad.t + ih} stroke="var(--border-color)" strokeDasharray="3 3" />
         ))}
       {segments.map((seg, i) => (
         <polyline key={i} points={seg.pts.join(' ')} fill="none" stroke={LOC_COLOR[seg.loc]} strokeWidth="2" strokeLinejoin="round" />
@@ -72,13 +72,13 @@ export default function TempChart({ samples, marks = [], events = [], now, width
         .filter((m) => m.t >= tMin)
         .map((m) => (
           <g key={m.label}>
-            <circle cx={x(m.t)} cy={y(m.T)} r="4.5" fill="#fff" stroke="#0f172a" strokeWidth="2" />
-            <text x={x(m.t) + 6} y={y(m.T) - 6} fontSize="10" fontWeight="700" fill="#0f172a">
+            <circle cx={x(m.t)} cy={y(m.T)} r="4.5" fill="var(--bg-surface)" stroke="var(--text-primary)" strokeWidth="2" />
+            <text x={x(m.t) + 6} y={y(m.T) - 6} fontSize="10" fontWeight="700" fill="var(--text-primary)">
               {m.label}
             </text>
           </g>
         ))}
-      <text x={pad.l + iw} y={height - 8} textAnchor="end" fontSize="8.5" fill="#94a3b8">
+      <text x={pad.l + iw} y={height - 8} textAnchor="end" fontSize="8.5" fill="var(--text-muted)">
         phút
       </text>
     </svg>

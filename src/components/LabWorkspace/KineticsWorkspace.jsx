@@ -310,7 +310,7 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
               </button>
             </div>
             <div className="watch-btns" style={{ gridTemplateColumns: '1fr' }}>
-              <button type="button" className={`reset ${guide === 'shake' ? 'is-guided-btn' : ''}`} style={{ background: '#0f766e' }} disabled={state.flask.empty} onClick={() => dispatch({ type: 'SHAKE' })}>
+              <button type="button" className={`reset ${guide === 'shake' ? 'is-guided-btn' : ''}`} style={{ background: 'var(--ctp-teal)' }} disabled={state.flask.empty} onClick={() => dispatch({ type: 'SHAKE' })}>
                 ↻ Lắc nhẹ bình
               </button>
             </div>

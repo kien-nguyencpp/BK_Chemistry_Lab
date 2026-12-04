@@ -14,19 +14,19 @@ export function LabDefs() {
   return (
     <defs>
       <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#f1f5f9" />
-        <stop offset="1" stopColor="#dbe3ec" />
+        <stop offset="0" style={{ stopColor: 'var(--wall-1)' }} />
+        <stop offset="1" style={{ stopColor: 'var(--wall-2)' }} />
       </linearGradient>
       <pattern id="pTile" width="48" height="48" patternUnits="userSpaceOnUse">
-        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="1" />
+        <path d="M 48 0 L 0 0 0 48" fill="none" style={{ stroke: 'var(--wall-grid)' }} strokeWidth="1" />
       </pattern>
       <linearGradient id="gBenchTop" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#475569" />
-        <stop offset="1" stopColor="#1e293b" />
+        <stop offset="0" style={{ stopColor: 'var(--bench-1)' }} />
+        <stop offset="1" style={{ stopColor: 'var(--bench-2)' }} />
       </linearGradient>
       <linearGradient id="gBenchFront" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1e293b" />
-        <stop offset="1" stopColor="#0f172a" />
+        <stop offset="0" style={{ stopColor: 'var(--bench-2)' }} />
+        <stop offset="1" style={{ stopColor: 'var(--bench-3)' }} />
       </linearGradient>
       <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stopColor="rgba(255,255,255,0.7)" />

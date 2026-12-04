@@ -239,7 +239,7 @@ export default function ReactionBenchSvg({ state, onAction, guideTarget, exam, o
         onPointerCancel={() => setDrag(null)}
       >
         <LabDefs />
-        <rect x="0" y={VB_Y} width={W} height={-VB_Y} fill="#f1f5f9" />
+        <rect x="0" y={VB_Y} width={W} height={-VB_Y} style={{ fill: 'var(--wall-1)' }} />
         <BenchBackdrop width={W} height={H} benchY={BENCH_Y} />
 
         {/* vùng thả */}

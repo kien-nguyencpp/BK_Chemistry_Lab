@@ -26,9 +26,9 @@ const RECORD_ROWS = [
 ];
 
 const LEGEND = [
-  { label: 'Becher 1', color: '#0284c7' },
-  { label: 'Nhiệt lượng kế', color: '#dc2626' },
-  { label: 'Không khí', color: '#94a3b8' },
+  { label: 'Becher 1', color: 'var(--ctp-blue)' },
+  { label: 'Nhiệt lượng kế', color: 'var(--ctp-red)' },
+  { label: 'Không khí', color: 'var(--text-muted)' },
 ];
 
 function guideTargetFor(state) {

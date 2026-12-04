@@ -63,7 +63,7 @@
 }
 
 .lab-canvas {
-  background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+  background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg-subtle) 100%);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 16px;
@@ -100,8 +100,8 @@
 }
 
 .instruction-panel--exam {
-  border-color: #fde68a;
-  background-color: #fffbeb;
+  border-color: color-mix(in srgb, var(--ctp-yellow) 40%, var(--tint-base));
+  background-color: color-mix(in srgb, var(--ctp-yellow) 9%, var(--tint-base));
 }
 
 .panel-header {
@@ -144,7 +144,7 @@
 }
 
 .step-item--done {
-  border-color: #a7f3d0;
+  border-color: color-mix(in srgb, var(--ctp-green) 35%, var(--tint-base));
   background-color: var(--accent-green-light);
 }
 
@@ -176,7 +176,7 @@
 
 .exam-notice {
   font-size: 0.9rem;
-  color: #92400e;
+  color: var(--ink-yellow);
 }
 
 .lab-placeholder {

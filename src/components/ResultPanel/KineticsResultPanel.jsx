@@ -41,36 +41,36 @@ function OrderChart({ pts, slope, icpt, xLabel, width = 420, height = 220 }) {
   const ticks = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label="Đồ thị lg(1/Δt) theo lg C">
-      <rect x={pad.l} y={pad.t} width={width - pad.l - pad.r} height={height - pad.t - pad.b} fill="#f8fafc" stroke="#e2e8f0" />
+      <rect x={pad.l} y={pad.t} width={width - pad.l - pad.r} height={height - pad.t - pad.b} fill="var(--bg-subtle)" stroke="var(--border-light)" />
       {ticks(x0, x1, 4).map((t) => (
         <g key={`x${t}`}>
-          <line x1={X(t)} y1={pad.t} x2={X(t)} y2={height - pad.b} stroke="#eef2f7" />
-          <text x={X(t)} y={height - pad.b + 14} textAnchor="middle" fontSize="10" fill="#64748b">
+          <line x1={X(t)} y1={pad.t} x2={X(t)} y2={height - pad.b} stroke="var(--border-light)" />
+          <text x={X(t)} y={height - pad.b + 14} textAnchor="middle" fontSize="10" fill="var(--text-muted)">
             {t.toFixed(2)}
           </text>
         </g>
       ))}
       {ticks(y0, y1, 4).map((t) => (
         <g key={`y${t}`}>
-          <line x1={pad.l} y1={Y(t)} x2={width - pad.r} y2={Y(t)} stroke="#eef2f7" />
-          <text x={pad.l - 6} y={Y(t) + 3} textAnchor="end" fontSize="10" fill="#64748b">
+          <line x1={pad.l} y1={Y(t)} x2={width - pad.r} y2={Y(t)} stroke="var(--border-light)" />
+          <text x={pad.l - 6} y={Y(t) + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)">
             {t.toFixed(2)}
           </text>
         </g>
       ))}
-      <line x1={X(x0)} y1={Y(icpt + slope * x0)} x2={X(x1)} y2={Y(icpt + slope * x1)} stroke="#0284c7" strokeWidth="2" strokeDasharray="6 4" />
+      <line x1={X(x0)} y1={Y(icpt + slope * x0)} x2={X(x1)} y2={Y(icpt + slope * x1)} stroke="var(--ctp-blue)" strokeWidth="2" strokeDasharray="6 4" />
       {pts.map((p, i) => (
         <g key={i}>
-          <circle cx={X(p.x)} cy={Y(p.y)} r="5.5" fill="#dc2626" stroke="#fff" strokeWidth="1.5" />
-          <text x={X(p.x) + (i === pts.length - 1 ? -10 : 8)} y={Y(p.y) + (i === pts.length - 1 ? 18 : -8)} textAnchor={i === pts.length - 1 ? 'end' : 'start'} fontSize="10.5" fontWeight="700" fill="#334155">
+          <circle cx={X(p.x)} cy={Y(p.y)} r="5.5" fill="var(--ctp-red)" stroke="var(--bg-surface)" strokeWidth="1.5" />
+          <text x={X(p.x) + (i === pts.length - 1 ? -10 : 8)} y={Y(p.y) + (i === pts.length - 1 ? 18 : -8)} textAnchor={i === pts.length - 1 ? 'end' : 'start'} fontSize="10.5" fontWeight="700" fill="var(--text-primary)">
             Lần {i + 1}
           </text>
         </g>
       ))}
-      <text x={(width + pad.l) / 2} y={height - 4} textAnchor="middle" fontSize="11" fill="#334155" fontWeight="600">
+      <text x={(width + pad.l) / 2} y={height - 4} textAnchor="middle" fontSize="11" fill="var(--text-primary)" fontWeight="600">
         {xLabel}
       </text>
-      <text x="12" y={(height - pad.b) / 2} textAnchor="middle" fontSize="11" fill="#334155" fontWeight="600" transform={`rotate(-90 12 ${(height - pad.b) / 2})`}>
+      <text x="12" y={(height - pad.b) / 2} textAnchor="middle" fontSize="11" fill="var(--text-primary)" fontWeight="600" transform={`rotate(-90 12 ${(height - pad.b) / 2})`}>
         lg(1/Δt)
       </text>
     </svg>

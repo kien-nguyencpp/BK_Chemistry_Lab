@@ -17,9 +17,9 @@ import { Banner, ChartCard, LabLayout, LabToolbar, Notebook, ProcedurePanel, Sto
 const TICK_MS = 50;
 const BURETTE_STEPS = ['FILL_A', 'ZERO_A', 'PLACE_A', 'DISP_A', 'FILL_B', 'ZERO_B', 'PLACE_B', 'DISP_B'];
 const LEGEND = [
-  { label: 'Becher 1', color: '#0284c7' },
-  { label: 'Nhiệt lượng kế', color: '#dc2626' },
-  { label: 'Không khí', color: '#94a3b8' },
+  { label: 'Becher 1', color: 'var(--ctp-blue)' },
+  { label: 'Nhiệt lượng kế', color: 'var(--ctp-red)' },
+  { label: 'Không khí', color: 'var(--text-muted)' },
 ];
 
 function guideTargetFor(s) {
