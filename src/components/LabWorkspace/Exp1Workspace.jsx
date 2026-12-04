@@ -12,6 +12,7 @@ import {
   tickExp1,
 } from '../../simulation/calorimetryEngine';
 import { Banner, ChartCard, LabLayout, LabToolbar, Notebook, ProcedurePanel, StopwatchHud, ThermoCard } from './LabKit';
+import { useCheckpoints } from './useCheckpoints';
 
 const TICK_MS = 50;
 
@@ -91,10 +92,22 @@ export default function Exp1Workspace({ lab, onCompleteLab }) {
     return valid;
   };
 
+  const cp = useCheckpoints(state);
+  const rewind = (i) => {
+    const s = cp.rewind(i);
+    if (!s) return;
+    stateRef.current = s;
+    setState(s);
+    setInputs({});
+    setShowValue(false);
+    setFeedback({ ok: true, text: `Đã quay lại đầu bước "${EXP1_STEPS[s.step].short}". Những gì làm trước bước này được giữ nguyên.` });
+  };
+
   const reset = (nextMode = mode) => {
     const fresh = freshState(lab);
     stateRef.current = fresh;
     setState(fresh);
+    cp.reset(fresh);
     setInputs({});
     setShowValue(false);
     setFeedback({
@@ -128,6 +141,7 @@ export default function Exp1Workspace({ lab, onCompleteLab }) {
       samples: state.samples,
       events: state.events,
       examMode: exam,
+      redos: cp.count,
     });
   };
 
@@ -154,7 +168,7 @@ export default function Exp1Workspace({ lab, onCompleteLab }) {
           onReset={() => reset()}
         />
       }
-      procedure={<ProcedurePanel phases={PHASES} steps={STEPS} stepIndex={state.step} exam={exam} />}
+      procedure={<ProcedurePanel onRewind={rewind} canRewind={cp.canRewind} redoCount={cp.count} phases={PHASES} steps={STEPS} stepIndex={state.step} exam={exam} />}
       stage={
         <>
           <div className="stage-card">

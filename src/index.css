@@ -146,7 +146,7 @@
   --shadow-md: 0 6px 18px rgba(var(--shadow-rgb), 0.08);
   --shadow-lg: 0 18px 48px rgba(var(--shadow-rgb), 0.18);
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

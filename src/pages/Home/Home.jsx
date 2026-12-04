@@ -1,5 +1,15 @@
 import ExperimentCard from '../../components/ExperimentCard/ExperimentCard';
+import { Backdrop, CountUp, RotatingWord } from './HomeFx';
 import './Home.css';
+
+const WORDS = ['pha loãng', 'chuẩn độ', 'nhiệt phản ứng', 'bậc phản ứng'];
+
+const PATH = [
+  { acc: 'blue', title: 'Đọc lý thuyết', text: 'Công thức, phản ứng và quy trình tóm tắt trên một trang.' },
+  { acc: 'green', title: 'Luyện tập', text: 'Có gợi ý từng bước; làm sai thì làm lại đúng bước đó.' },
+  { acc: 'mauve', title: 'Thi thử', text: 'Tự thao tác, mọi sai sót làm lệch số liệu và được chấm.' },
+  { acc: 'peach', title: 'Tính & kiểm tra', text: 'Xử lý chính số liệu bạn vừa đo, rồi làm câu hỏi ôn.' },
+];
 
 function HeroArt() {
   return (
@@ -49,53 +59,101 @@ function HeroArt() {
 }
 
 export default function Home({ experiments, progressMap, onSelectExperiment }) {
+  const totalSubs = experiments.reduce((n, e) => n + (e.subExperiments?.length ?? 0), 0);
+  const final = experiments.find((e) => e.id === 'exp-final');
+  const toList = () => document.getElementById('exp-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   return (
     <main className="container home-page">
+      <Backdrop />
+
       <section className="hero">
         <div className="hero-content">
-          <span className="hero-eyebrow">Trường Đại học Bách khoa – ĐHQG TP.HCM (HCMUT)</span>
+          <span className="hero-eyebrow">
+            <i /> Hóa đại cương · ĐH Bách khoa – ĐHQG TP.HCM
+          </span>
           <h1 className="hero-title">
-            Virtual <span className="hero-grad">Chemistry</span> Lab
+            <span className="hero-line">Phòng thí nghiệm ảo</span>
+            <span className="hero-line">
+              ôn thi <RotatingWord words={WORDS} />
+            </span>
           </h1>
-          <p className="hero-subtitle">
-            Nền tảng mô phỏng phòng thí nghiệm Hóa đại cương 2D giúp sinh viên ôn tập quy trình thực hành, làm quen dụng cụ, quan sát hiện tượng và luyện tập xử
-            lý số liệu trước kỳ thi.
-          </p>
-          <ul className="hero-feats">
-            <li style={{ '--acc': 'var(--ctp-blue)' }}>
-              <b>{experiments.length}</b> bài thí nghiệm
-            </li>
-            <li style={{ '--acc': 'var(--ctp-green)' }}>Luyện tập có gợi ý</li>
-            <li style={{ '--acc': 'var(--ctp-mauve)' }}>Thi thử chấm điểm</li>
-            <li style={{ '--acc': 'var(--ctp-peach)' }}>Tính toán từng bước</li>
-          </ul>
+          <p className="hero-subtitle">Tập thao tác trên bàn thí nghiệm 2D, đọc số liệu qua kính lúp và tự tính kết quả trước khi bước vào phòng thi thực hành.</p>
+          <div className="hero-cta">
+            <button type="button" className="cta cta--main" onClick={toList}>
+              Chọn bài thực hành <span aria-hidden="true">↓</span>
+            </button>
+            {final && (
+              <button type="button" className="cta" onClick={() => onSelectExperiment(final.id)}>
+                Làm thử đề cuối kì
+              </button>
+            )}
+          </div>
+          <dl className="hero-stats">
+            <div>
+              <dt>bài thực hành</dt>
+              <dd>
+                <CountUp to={experiments.length} />
+              </dd>
+            </div>
+            <div>
+              <dt>thí nghiệm & yêu cầu</dt>
+              <dd>
+                <CountUp to={totalSubs} />
+              </dd>
+            </div>
+            <div>
+              <dt>chế độ: luyện và thi</dt>
+              <dd>
+                <CountUp to={2} />
+              </dd>
+            </div>
+          </dl>
         </div>
-        <HeroArt />
-        <div className="hero-notice">
-          <strong>Lưu ý Giai đoạn 1 (Prototype):</strong> Giao diện đang sử dụng dữ liệu minh họa <strong>DEMO</strong> để kiểm thử trải nghiệm. Quy trình và số
-          liệu chính thức sẽ được cập nhật theo tài liệu hướng dẫn thực hành HCMUT.
+
+        <div className="hero-stage">
+          <HeroArt />
+          <span className="float-chip float-chip--1">C₀V₀ = C·V</span>
+          <span className="float-chip float-chip--2">Q = m·c·Δt</span>
+          <span className="float-chip float-chip--3">v = k[A]ᵐ[B]ⁿ</span>
         </div>
       </section>
 
-      <section className="experiments-section" aria-labelledby="exp-list-heading">
+      <section id="exp-list" className="experiments-section" aria-labelledby="exp-list-heading">
         <div className="section-header">
           <h2 id="exp-list-heading" className="section-title">
-            Danh sách thí nghiệm (MVP)
+            Danh sách thí nghiệm
           </h2>
           <span className="section-count">{experiments.length} bài thí nghiệm</span>
         </div>
 
         <div className="experiments-grid">
           {experiments.map((exp) => (
-            <ExperimentCard
-              key={exp.id}
-              experiment={exp}
-              progress={progressMap[exp.id]}
-              onSelect={onSelectExperiment}
-            />
+            <ExperimentCard key={exp.id} experiment={exp} progress={progressMap[exp.id]} onSelect={onSelectExperiment} />
           ))}
         </div>
       </section>
+
+      <section aria-labelledby="path-heading">
+        <div className="section-header">
+          <h2 id="path-heading" className="section-title">
+            Lộ trình ôn một bài
+          </h2>
+        </div>
+        <ol className="path">
+          {PATH.map((p, i) => (
+            <li key={p.title} style={{ '--acc': `var(--ctp-${p.acc})` }}>
+              <b>{i + 1}</b>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="hero-notice">
+        <strong>Bản thử nghiệm:</strong> giao diện đang dùng dữ liệu minh họa <strong>DEMO</strong>. Quy trình và số liệu chính thức sẽ được cập nhật theo tài liệu hướng dẫn thực hành HCMUT.
+      </p>
     </main>
   );
 }
