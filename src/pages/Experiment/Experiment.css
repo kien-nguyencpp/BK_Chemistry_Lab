@@ -663,3 +663,119 @@
   background: color-mix(in srgb, var(--ctp-peach) 10%, var(--tint-base));
   border: 1px solid color-mix(in srgb, var(--ctp-peach) 32%, var(--tint-base));
 }
+
+/* ================= Đầu trang bài (đích của chuyển cảnh từ thẻ) ================= */
+.xp-head {
+  --acc: var(--ctp-blue);
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 14px 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.xp-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--acc), color-mix(in srgb, var(--acc) 25%, transparent));
+}
+.xp-head::after {
+  content: '';
+  position: absolute;
+  width: 260px;
+  height: 200px;
+  left: -60px;
+  top: -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.xp-head > * {
+  position: relative;
+}
+.xp-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, transparent);
+}
+.xp-head-main {
+  flex: 1;
+}
+.xp-head .xp-code {
+  color: color-mix(in srgb, var(--acc) 80%, var(--ctp-text));
+  width: fit-content;
+}
+.xp-head h1 {
+  width: fit-content;
+  color: var(--text-strong);
+}
+
+/* ================= Thanh tab có chỉ báo trượt ================= */
+.xp-sections {
+  position: relative;
+}
+.xp-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9px;
+  background: var(--accent-blue);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ctp-blue) 35%, transparent);
+  transition:
+    transform 0.38s cubic-bezier(0.3, 0.8, 0.25, 1.15),
+    width 0.38s cubic-bezier(0.3, 0.8, 0.25, 1.15);
+}
+.xp-sections button {
+  position: relative;
+  transition: color 0.25s ease;
+}
+.xp-sections button.on,
+.xp-sections button.on:hover {
+  background: transparent;
+}
+.xp-sections button .xp-num {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ================= Nội dung tab trượt theo hướng ================= */
+.tab-pane {
+  animation: paneIn 0.38s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.exp-page[data-dir='next'] .tab-pane {
+  --from: 28px;
+}
+.exp-page[data-dir='prev'] .tab-pane {
+  --from: -28px;
+}
+@keyframes paneIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0)) translateY(var(--from-y, 6px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.exp-page[data-dir='next'] .tab-pane,
+.exp-page[data-dir='prev'] .tab-pane {
+  --from-y: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-pane {
+    animation: none;
+  }
+  .xp-ind {
+    transition: none;
+  }
+}

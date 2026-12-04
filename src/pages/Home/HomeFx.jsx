@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Nền cực quang + lưới chấm; vùng quanh con trỏ sáng lên. */
+/** Nền cực quang + lưới chấm; vùng quanh con trỏ sáng lên.
+ *  Biến vị trí chỉ gắn vào lớp chấm sáng để không vẽ lại lớp cực quang (blur) mỗi lần di chuột. */
 export function Backdrop() {
   const ref = useRef(null);
   useEffect(() => {
@@ -26,12 +27,12 @@ export function Backdrop() {
     };
   }, []);
   return (
-    <div ref={ref} className="fx-bg" aria-hidden="true">
+    <div className="fx-bg" aria-hidden="true">
       <i className="fx-aurora fx-aurora--1" />
       <i className="fx-aurora fx-aurora--2" />
       <i className="fx-aurora fx-aurora--3" />
       <i className="fx-dots" />
-      <i className="fx-dots fx-dots--lit" />
+      <i ref={ref} className="fx-dots fx-dots--lit" />
     </div>
   );
 }
@@ -55,20 +56,24 @@ export function RotatingWord({ words, every = 2600 }) {
   );
 }
 
-export function CountUp({ to, ms = 900 }) {
+export function CountUp({ to, ms = 2000, delay = 250 }) {
   const [v, setV] = useState(() => (calm() ? to : 0));
   useEffect(() => {
     if (calm()) return undefined;
     let raf = 0;
-    let t0 = null;
+    let last = null;
+    let el = -delay;
     const step = (t) => {
-      t0 ??= t;
-      const k = Math.min(1, (t - t0) / ms);
-      setV(Math.round(to * (1 - (1 - k) ** 3)));
+      // cộng dồn thời gian khung hình (tối đa 50 ms/khung): trang bị khựng thì số dừng lại chứ không nhảy thẳng tới đích
+      el += Math.min(t - (last ?? t), 50);
+      last = t;
+      const k = Math.max(0, Math.min(1, el / ms));
+      // làm tròn xuống: con số cuối chỉ hiện khi hết thời gian, không chạm đích quá sớm
+      setV(k >= 1 ? to : Math.min(to - 1, Math.floor(to * (1 - (1 - k) ** 2))));
       if (k < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [to, ms]);
+  }, [to, ms, delay]);
   return <>{v}</>;
 }

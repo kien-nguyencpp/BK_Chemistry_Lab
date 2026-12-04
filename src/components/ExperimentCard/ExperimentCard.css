@@ -110,7 +110,7 @@
   border-top: 1px dashed var(--border-light);
 }
 
-.exp-demo-tag {
+.exp-todo-tag {
   font-size: 0.78rem;
   color: var(--text-muted);
 }

@@ -47,8 +47,8 @@ export default function ResultPanel({ experimentId, labData }) {
     return (
       <section className="result-panel">
         <div className="result-header">
-          <h3>Kết quả & Xử lý số liệu (Bài 2 – HCMUT)</h3>
-          <span className="exp-status exp-status--ready">Công thức HCMUT</span>
+          <h3>Kết quả & Xử lý số liệu (Bài 2)</h3>
+          <span className="exp-status exp-status--ready">Công thức chuẩn</span>
         </div>
         <div className="result-body">
           <div className="table-wrap">
@@ -114,8 +114,8 @@ export default function ResultPanel({ experimentId, labData }) {
     return (
       <section className="result-panel">
         <div className="result-header">
-          <h3>Kết quả & Xử lý số liệu (Bài 4 – HCMUT)</h3>
-          <span className="exp-status exp-status--ready">Công thức HCMUT</span>
+          <h3>Kết quả & Xử lý số liệu (Bài 4)</h3>
+          <span className="exp-status exp-status--ready">Công thức chuẩn</span>
         </div>
         <div className="result-body">
           <div className="table-wrap">
@@ -175,8 +175,8 @@ export default function ResultPanel({ experimentId, labData }) {
   return (
     <section className="result-panel">
       <div className="result-header">
-        <h3>Kết quả & Xử lý số liệu (Bài 3 – HCMUT)</h3>
-        <span className="exp-status exp-status--ready">Công thức HCMUT</span>
+        <h3>Kết quả & Xử lý số liệu (Bài 3)</h3>
+        <span className="exp-status exp-status--ready">Công thức chuẩn</span>
       </div>
       <div className="result-body">
         <div className="table-wrap">

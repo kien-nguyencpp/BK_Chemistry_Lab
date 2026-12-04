@@ -6,8 +6,6 @@
     "shortDesc": "Gồm 4 thí nghiệm: TN1 (Tìm m₀c₀), TN2 (Nhiệt trung hòa HCl + NaOH), TN3 (Nhiệt hòa tan CuSO₄ khan), TN4 (Nhiệt hòa tan NH₄Cl).",
     "status": "ready",
     "statusLabel": "Sẵn sàng · 4 TN",
-    "isDemo": true,
-    "demoNote": "Bài 2 gồm 4 thí nghiệm con (TN1–TN4) đã hoàn thiện mô phỏng 2D tương tác.",
     "objectives": [
       "TN1: Xác định nhiệt dung của nhiệt lượng kế (m₀c₀).",
       "TN2: Xác định hiệu ứng nhiệt phản ứng trung hòa HCl 1M và NaOH 1M.",
@@ -136,8 +134,6 @@
     "shortDesc": "Đo thời gian xuất hiện kết tủa lưu huỳnh khi thay đổi nồng độ Na₂S₂O₃ và H₂SO₄ để xác định bậc phản ứng m, n.",
     "status": "ready",
     "statusLabel": "Sẵn sàng · 2 TN",
-    "isDemo": false,
-    "demoNote": "",
     "objectives": [
       "Hiểu khái niệm tốc độ phản ứng và bậc phản ứng; biết bậc phải xác định bằng thực nghiệm.",
       "Xác định bậc phản ứng theo Na₂S₂O₃ (m) khi giữ [H₂SO₄] không đổi (TN1).",
@@ -280,8 +276,6 @@
     "shortDesc": "Chuẩn độ HCl với phenolphtalein và metyl da cam, chuẩn độ CH₃COOH với hai chỉ thị (buret, pipet bầu 10 ml, erlen).",
     "status": "ready",
     "statusLabel": "Sẵn sàng · 3 TN",
-    "isDemo": false,
-    "demoNote": "",
     "objectives": [
       "Thành thạo kỹ thuật buret (xả bọt khí, chỉnh vạch 0, đọc mặt khum), pipet bầu + quả bóp và erlen.",
       "Xác định nồng độ HCl với chỉ thị phenolphtalein (TN2) và metyl da cam (TN3).",
@@ -437,8 +431,6 @@
     "shortDesc": "Bài kiểm tra thực hành: YC1 pha 100 ml HCl 0,1N từ HCl gốc bằng pipet bầu và bình định mức; YC2 chuẩn độ lại chính dung dịch vừa pha bằng NaOH 0,1N.",
     "status": "ready",
     "statusLabel": "Sẵn sàng · 2 yêu cầu",
-    "isDemo": false,
-    "demoNote": "",
     "objectives": [
       "Tính đúng thể tích HCl gốc cần lấy theo định luật pha loãng C₀V₀ = CV.",
       "Thao tác chuẩn pipet bầu và bình định mức: chỉnh vạch mặt khum, định mức từng giọt, lắc đảo đều.",

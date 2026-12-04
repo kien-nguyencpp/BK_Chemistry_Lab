@@ -192,18 +192,6 @@ button {
   font-family: var(--font-mono);
 }
 
-.demo-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background-color: var(--accent-amber-light);
-  color: var(--accent-amber);
-  border: 1px solid color-mix(in srgb, var(--ctp-yellow) 40%, var(--tint-base));
-}
 
 .btn {
   display: inline-flex;
@@ -253,4 +241,73 @@ button {
 
 .btn-success:hover:not(:disabled) {
   background-color: var(--ink-green);
+}
+
+/* ================= Chuyển cảnh giữa trang chủ và trang bài (View Transitions) ================= */
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+::view-transition-old(root) {
+  animation: vt-out 0.28s ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.42s cubic-bezier(0.2, 0.75, 0.25, 1) 0.08s both;
+}
+html[data-vt='back']::view-transition-new(root) {
+  animation-name: vt-in-back;
+}
+/* khung thẻ -> khung đầu trang: chỉ khung bay, nội dung cũ mờ nhanh để không bị kéo giãn */
+::view-transition-old(.xp-box) {
+  animation: vt-fade 0.16s ease both;
+}
+::view-transition-new(.xp-box) {
+  animation: vt-fade 0.3s ease 0.18s reverse both;
+}
+::view-transition-old(.xp-box),
+::view-transition-new(.xp-box) {
+  height: 100%;
+  overflow: hidden;
+}
+@keyframes vt-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes vt-in-back {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* màn hình lỗi */
+.crash {
+  padding: 80px 0;
+  text-align: center;
+}
+.crash h2 {
+  color: var(--text-strong);
+  margin-bottom: 8px;
+}
+.crash p {
+  color: var(--text-secondary);
+}
+.crash-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
 }

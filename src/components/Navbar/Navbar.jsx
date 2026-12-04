@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import MolLogo from '../Brand/MolLogo';
 import './Navbar.css';
 
 function ThemeToggle() {
@@ -15,7 +16,13 @@ function ThemeToggle() {
     setTheme(next);
   };
   return (
-    <button type="button" className="theme-toggle" onClick={toggle} aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'} title={dark ? 'Giao diện sáng (Latte)' : 'Giao diện tối (Mocha)'}>
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggle}
+      aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+      title={dark ? 'Giao diện sáng (Latte)' : 'Giao diện tối (Mocha)'}
+    >
       <span className={`tt-knob ${dark ? 'is-dark' : ''}`} aria-hidden="true">
         {dark ? (
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -37,48 +44,21 @@ export default function Navbar({ onNavigateHome, activeExperiment }) {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <button
-          type="button"
-          className="navbar-brand"
-          onClick={onNavigateHome}
-          aria-label="Về trang chủ Virtual Chemistry Lab"
-        >
-          <span className="navbar-logo" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M9 3h6M10 3v5.4L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.4V3"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M7.5 14.5h9"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
+        <button type="button" className="navbar-brand" onClick={onNavigateHome} aria-label="Về trang chủ Mol">
+          <MolLogo className="navbar-logo" size={40} />
           <span className="navbar-title-group">
-            <span className="navbar-title">Virtual Chemistry Lab</span>
-            <span className="navbar-subtitle">HCMUT • Hóa đại cương</span>
+            <span className="navbar-title">Mol</span>
+            <span className="navbar-subtitle">Phòng lab Hóa đại cương</span>
           </span>
         </button>
 
         <nav className="navbar-actions">
           <ThemeToggle />
           {activeExperiment ? (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onNavigateHome}
-            >
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onNavigateHome}>
               ← Danh sách thí nghiệm
             </button>
-          ) : (
-            <span className="demo-badge">MVP Prototype • Giai đoạn 1</span>
-          )}
+          ) : null}
         </nav>
       </div>
     </header>

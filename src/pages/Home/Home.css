@@ -13,6 +13,7 @@
   display: block;
 }
 .fx-aurora {
+  will-change: transform;
   width: 62vw;
   height: 52vh;
   border-radius: 50%;
@@ -70,8 +71,8 @@
 /* ---------- Hero ---------- */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: center;
 }
 
@@ -107,7 +108,8 @@
 }
 
 .hero-title {
-  font-size: clamp(2rem, 4.2vw, 3.35rem);
+  font-size: clamp(2rem, 3.6vw, 3.35rem);
+  text-wrap: balance;
   font-weight: 800;
   color: var(--text-strong);
   letter-spacing: -0.025em;
@@ -140,11 +142,15 @@
 .rot-word.on {
   transform: none;
   opacity: 1;
-  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1.2), opacity 0.4s;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1.2),
+    opacity 0.4s;
 }
 .rot-word.out {
   transform: translateY(-110%);
-  transition: transform 0.45s ease, opacity 0.35s;
+  transition:
+    transform 0.45s ease,
+    opacity 0.35s;
 }
 @keyframes sheen {
   to {
@@ -176,7 +182,10 @@
   color: var(--text-strong);
   font-size: 0.93rem;
   font-weight: 600;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 .cta:hover {
   transform: translateY(-2px);
@@ -194,62 +203,202 @@
 }
 
 .hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 34px;
-  margin: 28px 0 0;
+  display: inline-flex;
+  margin: 26px 0 0;
+  padding: 10px 6px;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: color-mix(in srgb, var(--bg-surface) 60%, transparent);
 }
 .hero-stats div {
   display: flex;
-  flex-direction: column-reverse;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0 18px;
+}
+.hero-stats div + div {
+  border-left: 1px solid var(--border-light);
 }
 .hero-stats dd {
+  order: -1;
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.45rem;
   font-weight: 800;
-  color: var(--text-strong);
-  line-height: 1.15;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, var(--ctp-mauve), var(--ctp-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .hero-stats dt {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 .hero-stage {
+  --px: 0;
+  --py: 0;
   position: relative;
   justify-self: center;
   width: 100%;
-  max-width: 380px;
+  max-width: 560px;
+  aspect-ratio: 1.22 / 1;
+  display: grid;
+  place-items: center;
 }
-.float-chip {
+.hero-stage > .erlen3d,
+.hero-stage > .hero-art {
+  position: relative;
+  z-index: 1;
+  width: 80%;
+  translate: calc(var(--px) * -6px) calc(var(--py) * -4px);
+  transition: translate 0.4s ease-out;
+}
+
+/* bệ sáng + quỹ đạo phía sau bình */
+.stage-deco {
   position: absolute;
-  padding: 7px 13px;
-  border-radius: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
+  inset: 0;
+  pointer-events: none;
+}
+.stage-deco i {
+  position: absolute;
+  display: block;
+  left: 50%;
+  border-radius: 50%;
+}
+.stage-glow {
+  top: 8%;
+  width: 72%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ctp-pink) 30%, transparent), color-mix(in srgb, var(--ctp-mauve) 12%, transparent) 45%, transparent 70%);
+  filter: blur(6px);
+}
+.stage-ring {
+  top: 50%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1.5px dashed color-mix(in srgb, var(--ctp-lavender) 32%, transparent);
+  animation: haSpin 60s linear infinite;
+}
+.stage-ring--1 {
+  width: 80%;
+}
+.stage-ring--2 {
+  width: 60%;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--ctp-lavender) 16%, transparent);
+  border-top-color: color-mix(in srgb, var(--ctp-pink) 55%, transparent);
+  border-right-color: color-mix(in srgb, var(--ctp-sky) 40%, transparent);
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+
+/* thẻ công thức – lối tắt vào bài */
+.fchip {
+  --d: 1;
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 15px;
+  text-align: left;
   color: var(--text-strong);
-  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
-  border: 1px solid var(--border-light);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-md);
+  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acc) 34%, var(--border-light));
+  box-shadow:
+    0 14px 30px -14px color-mix(in srgb, var(--acc) 60%, transparent),
+    var(--shadow-sm);
+  translate: calc(var(--px) * var(--d) * 10px) calc(var(--py) * var(--d) * 8px);
   animation: haFloat 5s ease-in-out infinite;
+  transition:
+    translate 0.35s ease-out,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    scale 0.2s;
 }
-.float-chip--1 {
-  left: -4%;
-  top: 10%;
+.fchip:hover {
+  scale: 1.05;
+  border-color: var(--acc);
+  box-shadow:
+    0 16px 34px -12px color-mix(in srgb, var(--acc) 75%, transparent),
+    var(--shadow-sm);
 }
-.float-chip--2 {
-  right: -2%;
-  top: 46%;
-  animation-delay: -1.7s;
+.fchip-ic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
 }
-.float-chip--3 {
-  left: -2%;
-  bottom: 8%;
-  animation-delay: -3.2s;
+.fchip-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.fchip small {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--acc) 78%, var(--ctp-text));
+}
+.fchip b {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fchip i {
+  font-style: normal;
+}
+.fchip sub,
+.fchip sup {
+  font-size: 0.66em;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--acc) 70%, var(--ctp-text));
+}
+.fchip--1 {
+  left: 0;
+  top: 13%;
+  --d: 1.4;
+}
+.fchip--2 {
+  right: 0;
+  top: 24%;
+  --d: -1;
+  animation-delay: -1.6s;
+}
+.fchip--3 {
+  left: 3%;
+  bottom: 21%;
+  --d: -1.6;
+  animation-delay: -3.1s;
+}
+.fchip--4 {
+  right: 3%;
+  bottom: 10%;
+  --d: 1.1;
+  animation-delay: -2.2s;
+}
+.stage-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 .hero-art {
@@ -422,7 +571,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-aurora,
-  .float-chip,
+  .fchip,
+  .stage-ring,
   .hero-eyebrow i,
   .rot-word {
     animation: none;
@@ -430,4 +580,19 @@
   .fx-dots--lit {
     display: none;
   }
+}
+
+/* ---------- Erlen 3D ---------- */
+.erlen3d {
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.erlen3d:active {
+  cursor: grabbing;
+}
+.erlen3d.is-ready {
+  opacity: 1;
 }
