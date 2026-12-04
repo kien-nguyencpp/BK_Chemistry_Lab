@@ -151,8 +151,9 @@ export default function Experiment({ experiment, onSaveProgress }) {
 
       {activeTab === 'detail' && <DetailView experiment={experiment} sub={activeSub} onStartLab={experiment.status === 'ready' ? () => setActiveTab('lab') : null} />}
 
-      {activeTab === 'lab' &&
-        (experiment.id === 'exp-01' ? (
+      {/* Phòng thí nghiệm luôn được giữ lại (chỉ ẩn) để xem tab khác rồi quay về vẫn làm tiếp / làm lại từng phần */}
+      <div hidden={activeTab !== 'lab'}>
+        {experiment.id === 'exp-01' ? (
           activeSubId === 'tn1' ? (
             <Exp1Workspace key={runId} lab={lab} onCompleteLab={handleCompleteLab} />
           ) : (
@@ -184,7 +185,12 @@ export default function Experiment({ experiment, onSaveProgress }) {
             experiment={experiment}
             onCompleteLab={handleCompleteLab}
           />
-        ))}
+        )}
+      </div>
+
+      {activeTab === 'result' && labData.completed && labData.redos > 0 && (
+        <p className="redo-note">↺ Lần thực hành này có {labData.redos} lần làm lại. Khi thi thật, mỗi lần làm lại đều tốn thời gian và hoá chất.</p>
+      )}
 
       {activeTab === 'result' &&
         (experiment.id === 'exp-01' ? (

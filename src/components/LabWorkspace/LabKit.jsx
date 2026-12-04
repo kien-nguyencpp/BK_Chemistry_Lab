@@ -3,6 +3,7 @@
  *   [ Thanh công cụ                                              ]
  *   [ Quy trình ] [ Thông báo / Bàn thí nghiệm / Đồ thị ] [ Đo đọc ]
  */
+import { useState } from 'react';
 import ThermometerLens from '../Equipment/ThermometerLens';
 import TempChart from '../Equipment/TempChart';
 import './LabKit.css';
@@ -74,45 +75,105 @@ export function LabToolbar({ title, mode, onMode, stepIndex, stepCount, speed, o
 
 /**
  * Danh sách quy trình theo giai đoạn. Giai đoạn đang làm mở rộng thành các bước con.
- * Chế độ thi: ẩn các giai đoạn chưa làm.
+ * Các giai đoạn cùng một "Lần" được gom thành một phần. Mỗi bước / giai đoạn / lần đã
+ * đi qua đều có nút làm lại (quay về điểm mốc). Chế độ thi: ẩn các giai đoạn chưa làm.
  */
-export function ProcedurePanel({ phases, steps, stepIndex, exam, footer }) {
+export function ProcedurePanel({ phases, steps, stepIndex, exam, footer, onRewind, canRewind, redoCount = 0 }) {
   const doneAll = stepIndex >= steps.length - 1;
   const curPhase = doneAll ? phases.length : steps[stepIndex].phase;
+  const [ask, setAsk] = useState(null); // { id, step } – chờ bấm lần hai để xác nhận
+
+  const firstStep = (p) => steps.findIndex((s) => s.phase === p);
+
+  /** `lossy`: quay lại phần đã hoàn thành -> phải bấm xác nhận. */
+  const redoBtn = (id, target, lossy, label, title) => {
+    if (!onRewind || target < 0 || target > stepIndex) return null;
+    const asking = ask?.id === id && ask.step === stepIndex;
+    return (
+      <button
+        type="button"
+        className={`redo-btn ${asking ? 'redo-btn--ask' : ''}`}
+        title={title}
+        aria-label={title}
+        onClick={() => {
+          if (lossy && !asking) {
+            setAsk({ id, step: stepIndex });
+            return;
+          }
+          setAsk(null);
+          onRewind(target);
+        }}
+        onBlur={() => setAsk(null)}
+      >
+        {asking ? 'Xác nhận xoá?' : `↺${label ? ` ${label}` : ''}`}
+      </button>
+    );
+  };
+
+  // gom các giai đoạn có tiền tố "Lần N:" thành một phần
+  const groups = [];
+  phases.forEach((title, p) => {
+    const m = /^(Lần \d+)\s*[:·–-]\s*(.+)$/.exec(title);
+    const name = m && phases.filter((t) => t.startsWith(`${m[1]}:`)).length > 1 ? m[1] : null;
+    const short = name ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : title;
+    const last = groups[groups.length - 1];
+    if (name && last?.name === name) last.items.push({ p, title: short });
+    else groups.push({ name, items: [{ p, title: short }] });
+  });
+
+  const renderPhase = ({ p, title }) => {
+    const state = p < curPhase ? 'done' : p === curPhase ? 'active' : 'todo';
+    const hidden = exam && state === 'todo';
+    const sub = steps.map((s, i) => ({ ...s, i })).filter((s) => s.phase === p);
+    return (
+      <li key={p} className={`ph ph--${state}`}>
+        <div className="ph-head">
+          <span className="ph-dot">{state === 'done' ? '✓' : p + 1}</span>
+          <span className="ph-title">{hidden ? 'Bước tiếp theo…' : title}</span>
+          {state !== 'todo' && redoBtn(`p${p}`, firstStep(p), state === 'done', '', `Làm lại phần "${title}"`)}
+        </div>
+        {state === 'active' && !exam && (
+          <ul className="ph-steps">
+            {sub.map((s) => (
+              <li key={s.key} className={s.i < stepIndex ? 'done' : s.i === stepIndex ? 'cur' : ''}>
+                <span className="ph-check">{s.i < stepIndex ? '✓' : ''}</span>
+                <div>
+                  <div className="ph-short">{s.short}</div>
+                  {s.i === stepIndex && <div className="ph-text">{s.text}</div>}
+                  {s.i === stepIndex && canRewind?.(s.i) && redoBtn(`s${s.i}`, s.i, false, 'Làm lại bước này', 'Đưa dụng cụ về như lúc bắt đầu bước này')}
+                </div>
+                {s.i < stepIndex && canRewind?.(s.i) && redoBtn(`s${s.i}`, s.i, false, '', `Làm lại từ bước "${s.short}"`)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  };
+
   return (
     <div className="card proc">
       <div className="card-h">
         <h3>Quy trình</h3>
         {exam && <span className="chip chip--exam">Thi thử</span>}
       </div>
-      <ol className="proc-list">
-        {phases.map((title, p) => {
-          const state = p < curPhase ? 'done' : p === curPhase ? 'active' : 'todo';
-          const hidden = exam && state === 'todo';
-          const sub = steps.map((s, i) => ({ ...s, i })).filter((s) => s.phase === p);
-          return (
-            <li key={title} className={`ph ph--${state}`}>
-              <div className="ph-head">
-                <span className="ph-dot">{state === 'done' ? '✓' : p + 1}</span>
-                <span className="ph-title">{hidden ? 'Bước tiếp theo…' : title}</span>
+      {groups.map((g, gi) => {
+        const from = g.items[0].p;
+        const to = g.items[g.items.length - 1].p;
+        const gState = to < curPhase ? 'done' : from <= curPhase ? 'active' : 'todo';
+        return (
+          <section key={gi} className={g.name ? `proc-part proc-part--${gState}` : 'proc-plain'}>
+            {g.name && (
+              <div className="part-head">
+                <span>{g.name}</span>
+                {gState !== 'todo' && redoBtn(`g${gi}`, firstStep(from), true, `Làm lại ${g.name.toLowerCase()}`, `Làm lại toàn bộ ${g.name.toLowerCase()}`)}
               </div>
-              {state === 'active' && !exam && (
-                <ul className="ph-steps">
-                  {sub.map((s) => (
-                    <li key={s.key} className={s.i < stepIndex ? 'done' : s.i === stepIndex ? 'cur' : ''}>
-                      <span className="ph-check">{s.i < stepIndex ? '✓' : ''}</span>
-                      <div>
-                        <div className="ph-short">{s.short}</div>
-                        {s.i === stepIndex && <div className="ph-text">{s.text}</div>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            )}
+            <ol className="proc-list">{g.items.map(renderPhase)}</ol>
+          </section>
+        );
+      })}
+      {redoCount > 0 && <p className="proc-note">Đã làm lại {redoCount} lần.</p>}
       {exam && <p className="proc-note">Chế độ thi: tự thực hiện theo trình tự đã học. Mọi sai sót được ghi nhận và chấm ở phần Kết quả.</p>}
       {footer}
     </div>

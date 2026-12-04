@@ -5,6 +5,7 @@ import { VFLASK } from '../Equipment/labGeom';
 import { DIL, DIL_PHASES, DIL_STEPS, applyDilAction, createDilState, dilConc, dilStep, dilTotal, tickDil } from '../../simulation/dilutionEngine';
 import { rand } from '../../simulation/labCommon';
 import { Banner, LabLayout, LabToolbar, Notebook, ProcedurePanel } from './LabKit';
+import { useCheckpoints } from './useCheckpoints';
 
 const TICK_MS = 50;
 const ROWS = [{ key: 'v0', label: 'V₀', unit: 'ml', desc: 'Thể tích HCl gốc cần lấy để pha 100 ml HCl 0,1N' }];
@@ -65,10 +66,23 @@ export default function DilutionWorkspace({ lab, onCompleteLab }) {
     return r.valid;
   };
 
+  const cp = useCheckpoints(state);
+  const rewind = (i) => {
+    const s = cp.rewind(i);
+    if (!s) return;
+    stateRef.current = s;
+    setState(s);
+    setInputs({});
+    setLensPick(null);
+    setRedo(false);
+    setFeedback({ ok: true, text: `Đã quay lại đầu bước "${DIL_STEPS[s.step].short}". Những gì làm trước bước này được giữ nguyên.` });
+  };
+
   const reset = (nextMode = mode) => {
     const fresh = createDilState(lab);
     stateRef.current = fresh;
     setState(fresh);
+    cp.reset(fresh);
     setInputs({});
     setLensPick(null);
     setRedo(false);
@@ -105,6 +119,7 @@ export default function DilutionWorkspace({ lab, onCompleteLab }) {
       mistakes: s.mistakes,
       events: s.events,
       examMode: exam,
+      redos: cp.count,
     });
   };
 
@@ -180,6 +195,9 @@ export default function DilutionWorkspace({ lab, onCompleteLab }) {
       }
       procedure={
         <ProcedurePanel
+          onRewind={rewind}
+          canRewind={cp.canRewind}
+          redoCount={cp.count}
           phases={DIL_PHASES}
           steps={DIL_STEPS}
           stepIndex={state.step}

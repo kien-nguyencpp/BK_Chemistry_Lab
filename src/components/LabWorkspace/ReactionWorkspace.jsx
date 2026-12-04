@@ -13,6 +13,7 @@ import {
   tickRx,
 } from '../../simulation/reactionEngine';
 import { Banner, ChartCard, LabLayout, LabToolbar, Notebook, ProcedurePanel, StopwatchHud, ThermoCard } from './LabKit';
+import { useCheckpoints } from './useCheckpoints';
 
 const TICK_MS = 50;
 const BURETTE_STEPS = ['FILL_A', 'ZERO_A', 'PLACE_A', 'DISP_A', 'FILL_B', 'ZERO_B', 'PLACE_B', 'DISP_B'];
@@ -109,10 +110,23 @@ export default function ReactionWorkspace({ subId, lab, m0c0, onCompleteLab }) {
     return valid;
   };
 
+  const cp = useCheckpoints(state);
+  const rewind = (i) => {
+    const s = cp.rewind(i);
+    if (!s) return;
+    stateRef.current = s;
+    setState(s);
+    setInputs({});
+    setLensPick(null);
+    setShowValue(false);
+    setFeedback({ ok: true, text: `Đã quay lại đầu bước "${steps[s.step].short}". Những gì làm trước bước này được giữ nguyên.` });
+  };
+
   const reset = (nextMode = mode) => {
     const fresh = createRxState(subId, lab, m0c0);
     stateRef.current = fresh;
     setState(fresh);
+    cp.reset(fresh);
     setInputs({});
     setShowValue(false);
     setLensPick(null);
@@ -158,6 +172,7 @@ export default function ReactionWorkspace({ subId, lab, m0c0, onCompleteLab }) {
       samples: state.samples,
       events: state.events,
       examMode: exam,
+      redos: cp.count,
     });
   };
 
@@ -219,6 +234,9 @@ export default function ReactionWorkspace({ subId, lab, m0c0, onCompleteLab }) {
       }
       procedure={
         <ProcedurePanel
+          onRewind={rewind}
+          canRewind={cp.canRewind}
+          redoCount={cp.count}
           phases={phases}
           steps={steps}
           stepIndex={state.step}

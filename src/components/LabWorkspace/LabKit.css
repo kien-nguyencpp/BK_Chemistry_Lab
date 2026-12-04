@@ -1285,3 +1285,80 @@
     stroke-dashoffset: -11;
   }
 }
+
+/* ---------- Làm lại từng bước / phần / lần ---------- */
+.proc-part {
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px 8px 2px;
+  margin-bottom: 8px;
+}
+.proc-part--active {
+  border-color: color-mix(in srgb, var(--ctp-blue) 45%, var(--border-light));
+  background: color-mix(in srgb, var(--ctp-blue) 4%, transparent);
+}
+.proc-part--todo {
+  opacity: 0.7;
+}
+.part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.ph-head .ph-title {
+  flex: 1;
+  min-width: 0;
+}
+.ph-steps li > div {
+  flex: 1;
+  min-width: 0;
+}
+.redo-btn {
+  flex: none;
+  align-self: flex-start;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.redo-btn:hover {
+  color: var(--ink-peach);
+  border-color: var(--ctp-peach);
+}
+.redo-btn--ask {
+  background: var(--ctp-peach);
+  border-color: var(--ctp-peach);
+  color: var(--on-accent);
+}
+.redo-btn--ask:hover {
+  color: var(--on-accent);
+}
+.ph-text + .redo-btn {
+  margin-top: 6px;
+}
+.ph-head {
+  flex-wrap: wrap;
+}
+.ph-head .ph-title {
+  flex-basis: 0;
+}
+.ph-head .redo-btn--ask {
+  order: 3;
+  margin: 2px 0 4px auto;
+}

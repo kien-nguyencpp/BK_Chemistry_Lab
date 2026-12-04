@@ -41,12 +41,22 @@ const LOOK = {
   },
 };
 
+/* quầng sáng đi theo con trỏ trên thẻ */
+function spotlight(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
+}
+
 export default function ExperimentCard({ experiment, progress, onSelect }) {
   const isReady = experiment.status === 'ready';
   const look = LOOK[experiment.id] ?? { acc: 'blue', icon: LOOK['exp-03'].icon };
 
   return (
-    <article className={`exp-card ${isReady ? 'exp-card--ready' : ''}`} style={{ '--acc': `var(--ctp-${look.acc})` }}>
+    <article
+      onPointerMove={spotlight}
+      className={`exp-card ${isReady ? 'exp-card--ready' : ''}`} style={{ '--acc': `var(--ctp-${look.acc})` }}>
+      <i className="exp-spot" aria-hidden="true" />
       <div className="exp-card-top">
         <span className="exp-icon" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">

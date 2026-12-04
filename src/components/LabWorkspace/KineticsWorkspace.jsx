@@ -17,6 +17,7 @@ import {
   tickKin,
 } from '../../simulation/kineticsEngine';
 import { Banner, LabLayout, LabToolbar, Notebook, ProcedurePanel } from './LabKit';
+import { useCheckpoints } from './useCheckpoints';
 
 const TICK_MS = 50;
 const SPEEDS = [1, 2, 5];
@@ -93,10 +94,24 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
     return r.valid;
   };
 
+  const cp = useCheckpoints(state);
+  const rewind = (i) => {
+    const s = cp.rewind(i);
+    if (!s) return;
+    stateRef.current = s;
+    setState(s);
+    setInputs({});
+    setLensPick(null);
+    setPick(null);
+    setRedo(false);
+    setFeedback({ ok: true, text: `Đã quay lại đầu bước "${steps[s.step].short}". Những gì làm trước bước này được giữ nguyên.` });
+  };
+
   const reset = (nextMode = mode) => {
     const fresh = createKinState(subId, lab);
     stateRef.current = fresh;
     setState(fresh);
+    cp.reset(fresh);
     setInputs({});
     setPick(null);
     setLensPick(null);
@@ -147,6 +162,7 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
       mistakes: state.mistakes,
       events: state.events,
       examMode: exam,
+      redos: cp.count,
     });
   };
 
@@ -170,6 +186,9 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
       }
       procedure={
         <ProcedurePanel
+          onRewind={rewind}
+          canRewind={cp.canRewind}
+          redoCount={cp.count}
           phases={phases}
           steps={steps}
           stepIndex={state.step}
