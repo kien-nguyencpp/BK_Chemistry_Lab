@@ -1,4 +1,4 @@
-# Tài Liệu Chuẩn – Thực Hành Hóa Đại Cương (HCMUT)
+# Tài Liệu Chuẩn – Thực Hành Hóa Đại Cương
 
 Tài liệu này tổng hợp và chuẩn hóa nội dung từ các ảnh gốc trong thư mục `curriculum/`.
 

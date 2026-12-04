@@ -1,6 +1,6 @@
-# Virtual Chemistry Lab (HCMUT General Chemistry)
+# Mol – Phòng lab Hóa đại cương
 
-Phòng thí nghiệm Hóa đại cương 2D tương tác dành cho sinh viên HCMUT ôn tập và chuẩn bị thi thực hành.
+Phòng thí nghiệm Hóa đại cương 2D tương tác dành cho sinh viên ôn tập và chuẩn bị thi thực hành.
 
 ## Tính năng chính
 - **Bàn thí nghiệm 2D tương tác (SVG + Pointer Events)**: Kéo thả tự do dụng cụ (bình nước, becher, nhiệt lượng kế, buret, nhiệt kế, đũa khuấy) với hiệu ứng rót chất lỏng, khuấy dung dịch và biến thiên nhiệt độ theo thời gian.

@@ -1,9 +1,11 @@
-const STORAGE_KEY = 'hcmut_vcl_progress_v1';
+const STORAGE_KEY = 'mol_progress_v1';
 
 export function loadProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const data = raw ? JSON.parse(raw) : {};
+    // dữ liệu hỏng/bị sửa tay (null, mảng, chuỗi…) -> bỏ qua thay vì làm sập trang
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   } catch {
     return {};
   }

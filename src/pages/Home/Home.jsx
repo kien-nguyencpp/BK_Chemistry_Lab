@@ -1,14 +1,76 @@
+import { Component, Suspense, lazy, useRef } from 'react';
 import ExperimentCard from '../../components/ExperimentCard/ExperimentCard';
+import LookIcon from '../../components/ExperimentCard/LookIcon';
+import { lookOf } from '../../data/looks';
 import { Backdrop, CountUp, RotatingWord } from './HomeFx';
+import { useParallax } from './useParallax';
 import './Home.css';
 
-const WORDS = ['pha loãng', 'chuẩn độ', 'nhiệt phản ứng', 'bậc phản ứng'];
+// tải riêng three.js – trang chủ hiện hình SVG trước, có 3D thì thay vào
+const Erlen3D = lazy(() => import('../../components/Erlen3D/Erlen3D'));
+
+/** Máy không có WebGL -> giữ hình SVG */
+class Fallback extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+const WORDS = ['chuẩn độ', 'pha loãng', 'đo nhiệt', 'bấm giờ'];
+
+/* Công thức "bay" quanh bình – mỗi thẻ là lối tắt vào bài tương ứng */
+const CHIPS = [
+  {
+    id: 'exp-01',
+    label: 'Nhiệt phản ứng',
+    pos: 1,
+    f: (
+      <>
+        Q = m·c·Δ<i>t</i>
+      </>
+    ),
+  },
+  {
+    id: 'exp-02',
+    label: 'Bậc phản ứng',
+    pos: 2,
+    f: (
+      <>
+        v = k[A]<sup>m</sup>[B]<sup>n</sup>
+      </>
+    ),
+  },
+  {
+    id: 'exp-03',
+    label: 'Chuẩn độ',
+    pos: 3,
+    f: (
+      <>
+        N<sub>A</sub>V<sub>A</sub> = N<sub>B</sub>V<sub>B</sub>
+      </>
+    ),
+  },
+  {
+    id: 'exp-final',
+    label: 'Pha loãng',
+    pos: 4,
+    f: (
+      <>
+        C<sub>0</sub>V<sub>0</sub> = C·V
+      </>
+    ),
+  },
+];
 
 const PATH = [
-  { acc: 'blue', title: 'Đọc lý thuyết', text: 'Công thức, phản ứng và quy trình tóm tắt trên một trang.' },
-  { acc: 'green', title: 'Luyện tập', text: 'Có gợi ý từng bước; làm sai thì làm lại đúng bước đó.' },
-  { acc: 'mauve', title: 'Thi thử', text: 'Tự thao tác, mọi sai sót làm lệch số liệu và được chấm.' },
-  { acc: 'peach', title: 'Tính & kiểm tra', text: 'Xử lý chính số liệu bạn vừa đo, rồi làm câu hỏi ôn.' },
+  { acc: 'blue', title: 'Xem nhanh lý thuyết', text: 'Công thức và các bước, gói gọn trong một trang.' },
+  { acc: 'green', title: 'Luyện tập', text: 'Có gợi ý. Sai bước nào, làm lại bước đó.' },
+  { acc: 'mauve', title: 'Thi thử', text: 'Tự làm từ đầu đến cuối, hệ thống chấm điểm.' },
+  { acc: 'peach', title: 'Tự tính kết quả', text: 'Tính từ chính số liệu bạn vừa đo.' },
 ];
 
 function HeroArt() {
@@ -58,9 +120,11 @@ function HeroArt() {
   );
 }
 
-export default function Home({ experiments, progressMap, onSelectExperiment }) {
+export default function Home({ experiments, progressMap, onSelectExperiment, morphId }) {
   const totalSubs = experiments.reduce((n, e) => n + (e.subExperiments?.length ?? 0), 0);
   const final = experiments.find((e) => e.id === 'exp-final');
+  const stage = useRef(null);
+  useParallax(stage);
   const toList = () => document.getElementById('exp-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
@@ -70,22 +134,22 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
       <section className="hero">
         <div className="hero-content">
           <span className="hero-eyebrow">
-            <i /> Hóa đại cương · ĐH Bách khoa – ĐHQG TP.HCM
+            <i /> Thực hành Hóa đại cương
           </span>
           <h1 className="hero-title">
-            <span className="hero-line">Phòng thí nghiệm ảo</span>
             <span className="hero-line">
-              ôn thi <RotatingWord words={WORDS} />
+              Thử <RotatingWord words={WORDS} />
             </span>
+            <span className="hero-line">trước khi vào phòng thi.</span>
           </h1>
-          <p className="hero-subtitle">Tập thao tác trên bàn thí nghiệm 2D, đọc số liệu qua kính lúp và tự tính kết quả trước khi bước vào phòng thi thực hành.</p>
+          <p className="hero-subtitle">Kéo, rót, đọc vạch như ở phòng lab thật. Làm sai thì làm lại, không tốn giọt hoá chất nào.</p>
           <div className="hero-cta">
             <button type="button" className="cta cta--main" onClick={toList}>
-              Chọn bài thực hành <span aria-hidden="true">↓</span>
+              Vào phòng lab <span aria-hidden="true">↓</span>
             </button>
             {final && (
               <button type="button" className="cta" onClick={() => onSelectExperiment(final.id)}>
-                Làm thử đề cuối kì
+                Thử đề cuối kì
               </button>
             )}
           </div>
@@ -97,13 +161,13 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
               </dd>
             </div>
             <div>
-              <dt>thí nghiệm & yêu cầu</dt>
+              <dt>thí nghiệm</dt>
               <dd>
                 <CountUp to={totalSubs} />
               </dd>
             </div>
             <div>
-              <dt>chế độ: luyện và thi</dt>
+              <dt>chế độ luyện & thi</dt>
               <dd>
                 <CountUp to={2} />
               </dd>
@@ -111,25 +175,55 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
           </dl>
         </div>
 
-        <div className="hero-stage">
-          <HeroArt />
-          <span className="float-chip float-chip--1">C₀V₀ = C·V</span>
-          <span className="float-chip float-chip--2">Q = m·c·Δt</span>
-          <span className="float-chip float-chip--3">v = k[A]ᵐ[B]ⁿ</span>
+        <div className="hero-stage" ref={stage}>
+          <div className="stage-deco" aria-hidden="true">
+            <i className="stage-glow" />
+            <i className="stage-ring stage-ring--1" />
+            <i className="stage-ring stage-ring--2" />
+          </div>
+          <Fallback fallback={<HeroArt />}>
+            <Suspense fallback={<HeroArt />}>
+              <Erlen3D />
+            </Suspense>
+          </Fallback>
+          {CHIPS.map((c) => {
+            const look = lookOf(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`fchip fchip--${c.pos}`}
+                style={{ '--acc': `var(--ctp-${look.acc})` }}
+                onClick={() => onSelectExperiment(c.id)}
+                title={`Mở bài: ${c.label}`}
+              >
+                <span className="fchip-ic" aria-hidden="true">
+                  <LookIcon look={look} size={18} />
+                </span>
+                <span className="fchip-txt">
+                  <small>{c.label}</small>
+                  <b>{c.f}</b>
+                </span>
+              </button>
+            );
+          })}
+          <span className="stage-hint" aria-hidden="true">
+            <b>↔</b>
+            Kéo để lắc bình
+          </span>
         </div>
       </section>
 
       <section id="exp-list" className="experiments-section" aria-labelledby="exp-list-heading">
         <div className="section-header">
           <h2 id="exp-list-heading" className="section-title">
-            Danh sách thí nghiệm
+            Chọn bài để bắt đầu
           </h2>
-          <span className="section-count">{experiments.length} bài thí nghiệm</span>
         </div>
 
         <div className="experiments-grid">
           {experiments.map((exp) => (
-            <ExperimentCard key={exp.id} experiment={exp} progress={progressMap[exp.id]} onSelect={onSelectExperiment} />
+            <ExperimentCard key={exp.id} experiment={exp} progress={progressMap[exp.id]} morph={morphId === exp.id} onSelect={onSelectExperiment} />
           ))}
         </div>
       </section>
@@ -137,7 +231,7 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
       <section aria-labelledby="path-heading">
         <div className="section-header">
           <h2 id="path-heading" className="section-title">
-            Lộ trình ôn một bài
+            Ôn một bài trong 4 bước
           </h2>
         </div>
         <ol className="path">
@@ -151,9 +245,7 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
         </ol>
       </section>
 
-      <p className="hero-notice">
-        <strong>Bản thử nghiệm:</strong> giao diện đang dùng dữ liệu minh họa <strong>DEMO</strong>. Quy trình và số liệu chính thức sẽ được cập nhật theo tài liệu hướng dẫn thực hành HCMUT.
-      </p>
+      <p className="hero-notice">Mol · Phòng lab Hóa đại cương</p>
     </main>
   );
 }

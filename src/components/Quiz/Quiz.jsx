@@ -9,7 +9,7 @@ export default function Quiz({ questions, onCompleteQuiz }) {
       <section className="quiz-panel">
         <h3>Kiểm tra kiến thức</h3>
         <p className="result-empty">
-          Bộ câu hỏi cho thí nghiệm này sẽ được bổ sung ở Giai đoạn 2.
+          Bài này không có câu hỏi trắc nghiệm. Hãy tự kiểm tra bằng phần tính toán ở tab Kết quả.
         </p>
       </section>
     );
