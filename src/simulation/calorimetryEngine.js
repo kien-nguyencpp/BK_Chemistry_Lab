@@ -2,7 +2,7 @@
  * Engine mô phỏng Bài 2 – TN1: Xác định nhiệt dung nhiệt lượng kế (m₀c₀).
  *
  * Mô hình nhiệt (tách biệt hoàn toàn khỏi UI):
- *   - Nước trong NLK  <->  thành NLK (becher trong + nhiệt kế + đũa)  <->  môi trường
+ *   - Nước trong nhiệt lượng kế  <->  thành nhiệt lượng kế (becher trong + nhiệt kế + đũa)  <->  môi trường
  *   - Nước chưa khuấy bị phân lớp: bầu nhiệt kế đọc lệch so với nhiệt độ trung bình.
  *   - Nhiệt kế có quán tính (τ ≈ 5 s): phải chờ cột chất lỏng ổn định mới đọc.
  *   - Điều kiện ban đầu ngẫu nhiên mỗi lần làm, m₀c₀ "thật" của dụng cụ cũng ngẫu nhiên.
@@ -22,7 +22,7 @@ export const EXP1_CONSTANTS = {
 };
 
 const PHYS = {
-  G_WATER_WALL: 0.8, // cal/(s·°C) trao đổi nước – thành NLK
+  G_WATER_WALL: 0.8, // cal/(s·°C) trao đổi nước – thành nhiệt lượng kế
   STIR_FACTOR: 3,
   G_LOSS_WALL: 0.004, // cal/(s·°C) thất thoát qua vỏ cách nhiệt
   G_LOSS_SURFACE: 0.0015, // cal/(s·°C) thất thoát qua mặt nước/nắp
@@ -39,7 +39,7 @@ export const EXP1_STEPS = [
   { key: 'POUR_TAP', short: 'Rót nước thường', text: 'Kéo ống đong nước thường (50 ml) rót vào Becher 1.' },
   { key: 'T1', short: 'Đo t₁', text: 'Cắm nhiệt kế vào Becher 1, chờ cột chất lỏng đứng yên rồi đọc và ghi t₁ vào sổ.' },
   { key: 'POUR_HOT', short: 'Rót nước nóng', text: 'Kéo ống đong nước nóng (~60°C, 50 ml) rót vào nhiệt lượng kế. Đồng hồ sẽ tự bấm giờ.' },
-  { key: 'T2', short: 'Chờ 2 phút, đo t₂', text: 'Chuyển nhiệt kế sang nhiệt lượng kế. Chờ đủ ~2 phút để NLK cân bằng với nước nóng rồi đọc t₂.' },
+  { key: 'T2', short: 'Chờ 2 phút, đo t₂', text: 'Chuyển nhiệt kế sang nhiệt lượng kế. Chờ đủ ~2 phút để nhiệt lượng kế cân bằng với nước nóng rồi đọc t₂.' },
   { key: 'POUR_COLD', short: 'Đổ nước lạnh', text: 'Kéo Becher 1 đổ nhanh 50 ml nước lạnh vào nhiệt lượng kế.' },
   { key: 'STIR', short: 'Khuấy đều', text: 'Kéo đũa khuấy vào nhiệt lượng kế để khuấy đều (không dùng nhiệt kế để khuấy).' },
   { key: 'T3', short: 'Chờ 2 phút, đo t₃', text: 'Chờ ~2 phút cho hệ cân bằng, đọc nhiệt độ cân bằng t₃ và ghi vào sổ.' },
@@ -222,7 +222,7 @@ export function applyExp1Action(state, action, mode = 'practice') {
           events: event('Rót nước nóng'),
         },
         valid: true,
-        message: 'Đã rót 50 ml nước nóng vào NLK. Đồng hồ bắt đầu chạy – chờ ~2 phút rồi đo t₂.',
+        message: 'Đã rót 50 ml nước nóng vào nhiệt lượng kế. Đồng hồ bắt đầu chạy – chờ ~2 phút rồi đo t₂.',
       };
     }
 
@@ -230,7 +230,7 @@ export function applyExp1Action(state, action, mode = 'practice') {
       if (state.beaker1.volumeMl === 0) return reject('Becher 1 đang trống.');
       if (state.step < STEP.POUR_COLD) {
         const code = state.cal.volumeMl > 0 ? 'ORDER_COLD_BEFORE_T2' : 'ORDER_COLD_EARLY';
-        return reject('Chưa đến bước này: cần có nước nóng trong NLK và đã ghi t₂ trước khi đổ nước lạnh.', code);
+        return reject('Chưa đến bước này: cần có nước nóng trong nhiệt lượng kế và đã ghi t₂ trước khi đổ nước lạnh.', code);
       }
       if (state.thermometer.location === 'beaker1') {
         return reject('Hãy rút nhiệt kế ra khỏi Becher 1 trước khi đổ.');
@@ -250,7 +250,7 @@ export function applyExp1Action(state, action, mode = 'practice') {
           events: event('Đổ nước lạnh'),
         },
         valid: true,
-        message: 'Đã đổ nhanh nước lạnh vào NLK. Đồng hồ bấm lại từ 0 – hãy khuấy đều.',
+        message: 'Đã đổ nhanh nước lạnh vào nhiệt lượng kế. Đồng hồ bấm lại từ 0 – hãy khuấy đều.',
       };
     }
 
@@ -266,7 +266,7 @@ export function applyExp1Action(state, action, mode = 'practice') {
           events: event('Khuấy'),
         },
         valid: true,
-        message: afterMix ? 'Đang khuấy đều dung dịch… Chờ đủ ~2 phút rồi đo t₃.' : 'Đang khuấy nước trong NLK…',
+        message: afterMix ? 'Đang khuấy đều dung dịch… Chờ đủ ~2 phút rồi đo t₃.' : 'Đang khuấy nước trong nhiệt lượng kế…',
       };
     }
 
@@ -370,7 +370,7 @@ export function calculateM0C0FromMeasurements(t1, t2, t3) {
 }
 
 const DIAGNOSIS = {
-  T2_EARLY: 'Đọc t₂ quá sớm: thành NLK chưa kịp hấp thụ nhiệt nên t₂ cao hơn thực tế → (t₂ − t₃) lớn, m₀c₀ tính ra bị sai lệch đáng kể.',
+  T2_EARLY: 'Đọc t₂ quá sớm: thành nhiệt lượng kế chưa kịp hấp thụ nhiệt nên t₂ cao hơn thực tế → (t₂ − t₃) lớn, m₀c₀ tính ra bị sai lệch đáng kể.',
   T3_EARLY: 'Đọc t₃ trước khi hệ cân bằng: nhiệt độ còn đang thay đổi nên t₃ chưa phải nhiệt độ cân bằng.',
   T3_NO_STIR: 'Không khuấy: nước lạnh chìm xuống đáy, bầu nhiệt kế đọc thấp hơn nhiệt độ trung bình → t₃ thấp, m₀c₀ bị tính thấp.',
   NOT_SETTLED: 'Đọc khi nhiệt kế chưa ổn định: nhiệt kế cần vài giây để cột chất lỏng đạt nhiệt độ của dung dịch.',
@@ -378,7 +378,7 @@ const DIAGNOSIS = {
   WRONG_PLACE: 'Ghi số liệu khi nhiệt kế không nằm trong đúng bình cần đo.',
   ORDER_HOT_BEFORE_T1: 'Sai trình tự: rót nước nóng trước khi đo t₁.',
   ORDER_COLD_BEFORE_T2: 'Sai trình tự: đổ nước lạnh trước khi ghi t₂.',
-  ORDER_COLD_EARLY: 'Sai trình tự: đổ nước lạnh khi NLK chưa có nước nóng.',
+  ORDER_COLD_EARLY: 'Sai trình tự: đổ nước lạnh khi nhiệt lượng kế chưa có nước nóng.',
   ORDER_RECORD: 'Sai trình tự: ghi số liệu không đúng bước.',
 };
 

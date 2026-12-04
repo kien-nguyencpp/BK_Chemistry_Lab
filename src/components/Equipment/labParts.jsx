@@ -3,7 +3,7 @@
  * Quy ước: mỗi dụng cụ vẽ quanh gốc toạ độ = tâm đáy (đặt bằng translate).
  */
 import { useId } from 'react';
-import { BURETTE, CAL_GEOM, PIPET } from './labGeom';
+import { BURETTE, CAL_GEOM, PIPET, STAND_BASE_H, VFLASK, vfY } from './labGeom';
 
 
 /* ------------------------------------------------------------------ */
@@ -138,8 +138,8 @@ export function GraduatedCylinder({ volumeMl, color, label, accent }) {
       })}
       {label && (
         <>
-          <rect x="-25" y="-64" width="50" height="19" rx="4" fill="#fff" stroke={accent} strokeWidth="1.3" opacity="0.95" />
-          <text x="0" y="-50.5" textAnchor="middle" fontSize="9" fontWeight="700" fill={accent}>
+          <rect x="-22" y="-202" width="44" height="17" rx="8.5" fill="#fff" stroke={accent} strokeWidth="1.3" />
+          <text x="0" y="-190" textAnchor="middle" fontSize="9" fontWeight="700" fill={accent}>
             {label}
           </text>
         </>
@@ -175,8 +175,8 @@ export function Beaker100({ volumeMl, color, label = 'B1', scale = 1, fast = fal
       ))}
       {label && (
         <>
-          <rect x="-34" y="-40" width="46" height="18" rx="3" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" />
-          <text x="-11" y="-27" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">
+          <rect x="-44" y="-36" width="40" height="18" rx="3" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" />
+          <text x="-24" y="-23" textAnchor="middle" fontSize={label.length > 4 ? 8.5 : 10} fontWeight="700" fill="#0f172a">
             {label}
           </text>
         </>
@@ -374,10 +374,11 @@ export function Burette({ reading, color, bubble, open, capacity = 25 }) {
 }
 
 /** Giá buret: đế + trụ + kẹp. Gốc ở tâm đế; kẹp ở toạ độ (clampX, clampY). */
-export function BuretteStand({ rodX = 70, height = 380, clampY }) {
+export function BuretteStand({ rodX = 70, height = 380, clampY, baseLeft = 64 }) {
   return (
     <g>
-      <rect x="-20" y="-10" width={rodX + 40} height="10" rx="3" fill="#334155" />
+      <rect x={-baseLeft} y={-STAND_BASE_H} width={rodX + 20 + baseLeft} height={STAND_BASE_H} rx="3" fill="#334155" />
+      <rect x={-baseLeft + 4} y={-STAND_BASE_H} width={rodX + 12 + baseLeft} height="2" rx="1" fill="rgba(255,255,255,0.18)" />
       <rect x={rodX - 4} y={-height} width="8" height={height - 8} fill="url(#gMetal)" />
       <rect x="0" y={clampY - 5} width={rodX} height="10" rx="2" fill="#475569" />
       <rect x="-9" y={clampY - 9} width="18" height="18" rx="3" fill="none" stroke="#475569" strokeWidth="3" />
@@ -447,7 +448,7 @@ export function Spatula({ loaded, solidColor }) {
  * Bình tam giác (erlen) – gốc ở tâm đáy. `fill` 0..1 = mức chất lỏng theo chiều cao thân.
  * `local` = màu vệt cục bộ (giọt NaOH chưa trộn), `haze` 0..1 = độ đục (kết tủa S).
  */
-export function Erlen({ fill = 0, color = 'rgba(186,230,253,0.5)', local = null, haze = 0, label, scale = 1, swirl = false }) {
+export function Erlen({ fill = 0, color = 'rgba(186,230,253,0.5)', local = null, haze = 0, label, scale = 1, swirl = false, dropKey = null, dropColor = null }) {
   const id = useId().replace(/:/g, '');
   const body = 'M -50 -4 Q -52 0 -46 0 L 46 0 Q 52 0 50 -4 L 15 -84 L 15 -110 L -15 -110 L -15 -84 Z';
   const h = Math.min(1, fill) * 84;
@@ -458,13 +459,30 @@ export function Erlen({ fill = 0, color = 'rgba(186,230,253,0.5)', local = null,
           <clipPath id={`ec${id}`}>
             <path d={body} />
           </clipPath>
+          <filter id={`eb${id}`} x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.2" />
+          </filter>
         </defs>
         <g clipPath={`url(#ec${id})`}>
           {h > 0 && (
             <>
               <rect x="-60" y={-2 - h} width="120" height={h + 4} fill={color} style={{ transition: 'fill 0.6s' }} />
               {haze > 0 && <rect x="-60" y={-2 - h} width="120" height={h + 4} fill={`rgba(250,246,224,${Math.min(0.95, haze)})`} />}
-              {local && <ellipse cx="0" cy={-2 - h + 6} rx="16" ry="7" fill={local} />}
+              {local && (
+                // Vệt màu chưa tan: mây màu mờ, loang và trôi chậm; lắc bình thì tan hết
+                <g filter={`url(#eb${id})`} className="plume">
+                  <ellipse cx="0" cy={-2 - h + 9} rx="17" ry="8" fill={local} />
+                  <ellipse cx="-9" cy={-2 - h + 20} rx="10" ry="7" fill={local} opacity="0.6" />
+                  <ellipse cx="10" cy={-2 - h + 27} rx="8" ry="6" fill={local} opacity="0.4" />
+                </g>
+              )}
+              {dropKey !== null && dropColor && (
+                // Giọt vừa rơi: bung màu đậm rồi lan rộng, chìm xuống và nhạt dần
+                <g key={dropKey} filter={`url(#eb${id})`}>
+                  <circle className="bloom" cx="0" cy={-2 - h + 5} r="5" fill={dropColor} />
+                  <circle className="bloom bloom--b" cx="-3" cy={-2 - h + 8} r="3.5" fill={dropColor} />
+                </g>
+              )}
               <rect x="-60" y={-2 - h} width="120" height="2.5" fill="rgba(255,255,255,0.55)" />
             </>
           )}
@@ -524,7 +542,8 @@ export function TubeRack() {
  * Pipet bầu 10 ml – gốc ở đầu nhọn. Vạch mức ở y = MARK.
  * `fill` = ml trên (+) / dưới (−) vạch mức; null = rỗng. Quả bóp cao su gắn ở đầu trên.
  */
-export function Pipette({ fill, color = 'rgba(254,215,170,0.8)' }) {
+export function Pipette({ fill, color = 'rgba(254,215,170,0.8)', size = 10 }) {
+  const bulbRx = 8 + size * 0.38;
   const { MARK, ML_PX } = PIPET;
   const top = -262;
   const level = fill == null ? null : MARK - fill * ML_PX;
@@ -532,13 +551,13 @@ export function Pipette({ fill, color = 'rgba(254,215,170,0.8)' }) {
     <g>
       {/* thân dưới, bầu, thân trên */}
       <path d="M -2.5 -1 L -1 0 L 1 0 L 2.5 -1 L 3 -70 L -3 -70 Z" fill={fill == null ? 'url(#gGlassV)' : color} stroke="#64748b" strokeWidth="1" />
-      <ellipse cx="0" cy="-100" rx="13" ry="32" fill={fill == null ? 'url(#gGlassV)' : color} stroke="#64748b" strokeWidth="1.3" />
+      <ellipse cx="0" cy="-100" rx={bulbRx} ry="32" fill={fill == null ? 'url(#gGlassV)' : color} stroke="#64748b" strokeWidth="1.3" />
       <rect x="-3" y={top} width="6" height={top * -1 - 130} fill="url(#gGlassV)" stroke="#64748b" strokeWidth="1" />
       {level !== null && level < -130 && <rect x="-2" y={Math.max(top, level)} width="4" height={-130 - Math.max(top, level)} fill={color} />}
       <line x1="-5" y1={MARK} x2="5" y2={MARK} stroke="#0f172a" strokeWidth="1.4" />
       <line x1="-6" y1="-92" x2="-6" y2="-120" stroke="rgba(255,255,255,0.85)" strokeWidth="2" strokeLinecap="round" />
       <text x="0" y="-96" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#334155">
-        10 ml
+        {size} ml
       </text>
       {/* quả bóp */}
       <rect x="-4" y={top - 8} width="8" height="10" rx="2" fill="#7f1d1d" />
@@ -639,6 +658,84 @@ export function PhElectrode() {
       <rect x="-4" y="-12" width="8" height="8" fill="url(#gGlassV)" stroke="#64748b" strokeWidth="0.8" />
       <circle cx="0" cy="-3" r="5" fill="rgba(226,232,240,0.9)" stroke="#64748b" strokeWidth="0.8" />
       <path d="M 0 -170 Q 0 -200 30 -205" stroke="#0f172a" strokeWidth="2.5" fill="none" />
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Kiểm tra cuối kì: bình định mức, bình tia, giá pipet                */
+/* ------------------------------------------------------------------ */
+
+/** Bình định mức 100 ml – gốc ở tâm đáy. `ml` tổng thể tích, `stopper` có nắp. */
+export function VolumetricFlask({ ml = 0, color = 'rgba(186,230,253,0.55)', stopper = false, label = '100 ml' }) {
+  const id = useId().replace(/:/g, '');
+  const { NECK_W, TOP, BULB_TOP } = VFLASK;
+  const hw = NECK_W / 2;
+  const body = `M ${-hw} ${TOP} L ${-hw} ${BULB_TOP + 6} C ${-hw} ${BULB_TOP + 22} -52 -70 -52 -40 C -52 -12 -36 0 -20 0 L 20 0 C 36 0 52 -12 52 -40 C 52 -70 ${hw} ${BULB_TOP + 22} ${hw} ${BULB_TOP + 6} L ${hw} ${TOP} Z`;
+  const level = ml > 0 ? vfY(Math.min(ml, 108)) : null;
+  const mark = vfY(100);
+  return (
+    <g>
+      <defs>
+        <clipPath id={`vf${id}`}>
+          <path d={body} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#vf${id})`}>
+        {level !== null && (
+          <>
+            <rect x="-60" y={level} width="120" height={-level + 2} fill={color} style={{ transition: 'y 0.15s, height 0.15s' }} />
+            <rect x="-60" y={level} width="120" height="1.5" fill="rgba(255,255,255,0.6)" />
+          </>
+        )}
+      </g>
+      <path d={body} fill="url(#gGlass)" stroke="#64748b" strokeWidth="1.6" />
+      <path d={`M ${-hw - 3} ${TOP} L ${hw + 3} ${TOP} L ${hw + 3} ${TOP - 5} L ${-hw - 3} ${TOP - 5} Z`} fill="#e2e8f0" stroke="#64748b" strokeWidth="1" />
+      <ellipse cx="0" cy={mark} rx={hw + 1.5} ry="2.2" fill="none" stroke="#0f172a" strokeWidth="1.4" />
+      <line x1="-38" y1="-20" x2="-30" y2="-62" stroke="rgba(255,255,255,0.85)" strokeWidth="3" strokeLinecap="round" />
+      <rect x="-22" y="-34" width="44" height="16" rx="3" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" />
+      <text x="0" y="-22.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#0f172a">
+        {label}
+      </text>
+      {stopper && <path d={`M ${-hw - 2} ${TOP - 4} L ${hw + 2} ${TOP - 4} L ${hw + 4} ${TOP - 20} L ${-hw - 4} ${TOP - 20} Z`} fill="#1e3a8a" />}
+    </g>
+  );
+}
+
+/** Bình tia nước cất – gốc ở tâm đáy, vòi cong hướng sang trái. */
+export function WashBottle({ squeeze = false }) {
+  return (
+    <g>
+      <path
+        d={`M -24 0 L -24 -86 Q -24 -100 -12 -104 L 12 -104 Q 24 -100 24 -86 L 24 0 Z`}
+        fill="rgba(241,245,249,0.85)"
+        stroke="#64748b"
+        strokeWidth="1.6"
+        transform={squeeze ? 'scale(0.92 1)' : undefined}
+      />
+      <rect x="-21" y="-60" width="42" height="57" fill="rgba(186,230,253,0.55)" />
+      <rect x="-10" y="-116" width="20" height="12" rx="2" fill="#0ea5e9" />
+      <path d="M 0 -116 L 0 -132 Q 0 -140 -10 -140 L -34 -136" fill="none" stroke="#94a3b8" strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="-18" y="-50" width="36" height="22" rx="3" fill="#fff" stroke="#cbd5e1" />
+      <text x="0" y="-35" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0369a1">
+        H₂O cất
+      </text>
+    </g>
+  );
+}
+
+/** Giá gỗ dựng nhiều pipet – gốc ở tâm đáy, các lỗ cách nhau `gap`. */
+export function PipetteRack({ n = 3, gap = 40 }) {
+  const w = (n - 1) * gap + 40;
+  return (
+    <g>
+      <rect x={-w / 2} y="-8" width={w} height="8" rx="2" fill="url(#gShelf)" />
+      <rect x={-w / 2} y="-118" width={w} height="8" rx="2" fill="url(#gShelf)" />
+      <rect x={-w / 2} y="-118" width="5" height="112" fill="#a8916d" />
+      <rect x={w / 2 - 5} y="-118" width="5" height="112" fill="#a8916d" />
+      {Array.from({ length: n }, (_, i) => (
+        <ellipse key={i} cx={-((n - 1) * gap) / 2 + i * gap} cy="-114" rx="7" ry="2.5" fill="#7c6a4d" />
+      ))}
     </g>
   );
 }

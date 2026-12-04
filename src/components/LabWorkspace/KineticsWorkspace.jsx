@@ -247,7 +247,7 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
               Buret
             </button>
             <button type="button" className={tab === 'obs' ? 'on' : ''} onClick={() => setLensPick({ tab: 'obs', step: state.step })}>
-              Dấu X
+              Thành bình
             </button>
           </div>
           {tab === 'burette' ? (
@@ -277,14 +277,14 @@ export default function KineticsWorkspace({ subId, lab, onCompleteLab }) {
           ) : (
             <div className="card">
               <div className="card-h">
-                <h3>Nhìn qua đáy bình</h3>
+                <h3>Phóng to thành bình</h3>
                 <span className={`chip ${haze > 0.25 ? 'chip--warn' : 'chip--ok'}`}>{!flaskOnCard ? 'Chưa đặt bình' : haze > 0.25 ? 'Đã đục' : 'Còn trong'}</span>
               </div>
               <div className="lens-wrap">
                 <ObservationLens haze={haze} present={flaskOnCard} tint={kinMixColor(state.flask)} />
               </div>
               <p className="muted" style={{ fontSize: '0.78rem', lineHeight: 1.4 }}>
-                Bấm “Dừng” ngay khi dấu X <strong>bắt đầu mờ</strong> – dùng cùng một mức đục cho cả 3 lần đo.
+                Bấm “Dừng” ngay khi dung dịch <strong>vừa chớm đục</strong> – dùng cùng một mức đục cho cả 3 lần đo.
               </p>
             </div>
           )}

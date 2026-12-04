@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { KIN, KIN_INFO, KIN_RUNS, computeOrder, diagnoseKin } from '../../simulation/kineticsEngine';
+import { RichText } from '../Math/Tex';
+import CalcBlock from './CalcBlock';
 import './ResultPanel.css';
 
 const fmt = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
+const tx = (v, d = 2) => fmt(v, d).replace(',', '{,}');
 
 const NOTES = {
   tn1: [
@@ -75,7 +78,6 @@ function OrderChart({ pts, slope, icpt, xLabel, width = 420, height = 220 }) {
 }
 
 export default function KineticsResultPanel({ labData, onRetry }) {
-  const [input, setInput] = useState('');
   const [checked, setChecked] = useState(false);
 
   if (!labData || !labData.completed) {
@@ -109,8 +111,6 @@ export default function KineticsResultPanel({ labData, onRetry }) {
     icpt = my - slope * mx;
   }
 
-  const parsed = parseFloat(String(input).replace(',', '.'));
-  const isCorrect = res && !Number.isNaN(parsed) && Math.abs(parsed - res.mean) <= 0.06;
   const dev = res ? Math.abs(res.mean - info.trueOrder) : null;
   const g = dev !== null ? grade(dev) : null;
 
@@ -160,42 +160,26 @@ export default function KineticsResultPanel({ labData, onRetry }) {
 
       <div className="detail-card">
         <h3>2. Tự tính bậc phản ứng {sym}</h3>
-        <p className="mono equation-box">
-          v = k·[Na₂S₂O₃]^m·[H₂SO₄]^n ; v ~ 1/Δt
-          <br />
-          {sym}₁ = lg(Δt₁/Δt₂)/lg2 ; {sym}₂ = lg(Δt₂/Δt₃)/lg2 ; {sym} = ({sym}₁ + {sym}₂)/2
-        </p>
-        <div className="rp-input-row">
-          <input
-            inputMode="decimal"
-            placeholder={`Bậc ${sym} (ví dụ 0,95)`}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              setChecked(false);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && setChecked(true)}
+        {res && (
+          <CalcBlock
+            exam={examMode}
+            formulas={[
+              String.raw`v = k\,[\ce{Na2S2O3}]^{m}[\ce{H2SO4}]^{n}, \qquad v \sim \dfrac{1}{\Delta t}`,
+              String.raw`${sym}_1 = \dfrac{\lg(\Delta t_1/\Delta t_2)}{\lg 2}, \quad ${sym}_2 = \dfrac{\lg(\Delta t_2/\Delta t_3)}{\lg 2}, \quad ${sym} = \dfrac{${sym}_1 + ${sym}_2}{2}`,
+            ]}
+            finalLabel={`Bậc ${sym}`}
+            finalUnit="không thứ nguyên"
+            onChecked={() => setChecked(true)}
+            steps={[
+              { note: 'Nồng độ gấp đôi giữa lần 1 và lần 2 – tỉ số thời gian', tex: String.raw`\dfrac{\Delta t_1}{\Delta t_2} = \dfrac{${tx(dts[0], 1)}}{${tx(dts[1], 1)}}`, ans: dts[0] / dts[1], digits: 3, tol: 0.01 },
+              { tex: String.raw`${sym}_1 = \dfrac{\lg ${tx(dts[0] / dts[1], 3)}}{\lg 2}`, ans: res.o1, digits: 3, tol: 0.015 },
+              { note: 'Tương tự giữa lần 2 và lần 3', tex: String.raw`\dfrac{\Delta t_2}{\Delta t_3} = \dfrac{${tx(dts[1], 1)}}{${tx(dts[2], 1)}}`, ans: dts[1] / dts[2], digits: 3, tol: 0.01 },
+              { tex: String.raw`${sym}_2 = \dfrac{\lg ${tx(dts[1] / dts[2], 3)}}{\lg 2}`, ans: res.o2, digits: 3, tol: 0.015 },
+              { note: 'Bậc phản ứng là trung bình hai giá trị', tex: String.raw`${sym} = \dfrac{${tx(res.o1, 3)} + ${tx(res.o2, 3)}}{2}`, ans: res.mean, digits: 3, tol: 0.03 },
+            ]}
           />
-          <button type="button" className="action-btn action-btn--primary" onClick={() => setChecked(true)}>
-            Kiểm tra
-          </button>
-        </div>
-        {checked && res && (
-          <div className={`feedback-banner ${isCorrect ? 'feedback-banner--ok' : 'feedback-banner--warn'}`} style={{ marginTop: 10 }}>
-            {isCorrect ? 'Chính xác! ' : 'Chưa đúng – xem lời giải với số liệu của bạn: '}
-            <ol className="worked">
-              <li className="mono">
-                {sym}₁ = lg({fmt(dts[0], 1)}/{fmt(dts[1], 1)})/lg2 = {fmt(res.o1, 3)}
-              </li>
-              <li className="mono">
-                {sym}₂ = lg({fmt(dts[1], 1)}/{fmt(dts[2], 1)})/lg2 = {fmt(res.o2, 3)}
-              </li>
-              <li className="mono">
-                {sym} = ({fmt(res.o1, 3)} + {fmt(res.o2, 3)})/2 = {fmt(res.mean, 3)}
-              </li>
-            </ol>
-          </div>
         )}
+
         {checked && res && (
           <div className="truth">
             <h4>So với giá trị tham khảo</h4>
@@ -259,7 +243,7 @@ export default function KineticsResultPanel({ labData, onRetry }) {
         <h3>4. Ý nghĩa & lưu ý khi thi</h3>
         <ul>
           {NOTES[subId].map((n) => (
-            <li key={n}>{n}</li>
+            <RichText key={n} as="li" text={n} />
           ))}
         </ul>
       </div>

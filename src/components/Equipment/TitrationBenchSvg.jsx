@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { INDICATORS, titColors, titPH, titSlot, titVolume } from '../../simulation/titrationEngine';
+import { INDICATORS, titColors, titDropColor, titPH, titSlot, titVolume } from '../../simulation/titrationEngine';
 import {
   Beaker100,
   BenchBackdrop,
@@ -20,7 +20,7 @@ import {
   StirPlate,
 } from './labParts';
 import { HoldButton } from './BenchPads';
-import { padPos } from './labGeom';
+import { STAND_BASE_H, padPos } from './labGeom';
 
 const W = 960;
 const VB_Y = -24;
@@ -72,9 +72,10 @@ export default function TitrationBenchSvg({ state, onAction, guideTarget, exam, 
   const acidName = state.info.acid;
 
   /* ----------------------- vị trí ----------------------- */
-  const vesselBase = curve ? 30 : 0; // becher đứng trên máy khuấy từ
+  // Bình đặt dưới buret đứng trên đế giá (và trên máy khuấy từ ở TN đường cong)
+  const vesselBase = STAND_BASE_H + (curve ? 30 : 0);
   const vesselRest = v.pos === 'slot' ? { x: SLOT_X, y: BENCH_Y - vesselBase } : { x: X.vessel, y: BENCH_Y };
-  const wasteRest = state.waste.pos === 'slot' ? { x: SLOT_X, y: BENCH_Y } : { x: X.waste, y: BENCH_Y };
+  const wasteRest = state.waste.pos === 'slot' ? { x: SLOT_X, y: BENCH_Y - STAND_BASE_H } : { x: X.waste, y: BENCH_Y };
   const pipRest = { x: X.pipette, y: BENCH_Y - 8 };
   const electrodeRest = { x: X.electrode, y: BENCH_Y - 14 };
   const electrodeIn = { x: SLOT_X + 22, y: BENCH_Y - vesselBase - 8 };
@@ -182,22 +183,24 @@ export default function TitrationBenchSvg({ state, onAction, guideTarget, exam, 
   const zoneShown = (z) => drag && rulesFor(drag.id).some(([k]) => k === z);
 
   /* ----------------------- dòng chảy ----------------------- */
-  const flowEnd = slot === 'waste' ? BENCH_Y - (4 + Math.min(100, state.waste.ml)) * 0.72 : slot === 'vessel' ? vesselTopY + 60 : BENCH_Y - 4;
+  const flowEnd = slot === 'waste' ? wasteRest.y - (4 + Math.min(100, state.waste.ml)) * 0.72 : slot === 'vessel' ? vesselTopY + 60 : BENCH_Y - STAND_BASE_H - 2;
+  const dropColor = titDropColor(state);
+  const dropKey = v.pos === 'slot' && b.reading !== null && b.reading > 0 ? Math.round(b.reading * 20) : null;
   const pH = titPH(state);
   const electrodePose = drag?.id === 'electrode' ? { x: drag.x, y: drag.y } : state.probeIn ? electrodeIn : electrodeRest;
 
   const labels = curve
     ? [
-        { x: X.waste, t: 'Cốc hứng' },
+        { x: wasteRest.x, t: 'Cốc hứng' },
         { x: X.acid, t: `Chai ${acidName}` },
-        { x: X.vessel, t: 'Becher' },
+        { x: vesselRest.x, t: 'Becher' },
         { x: X.pipette, t: 'Pipet' },
         { x: X.meter - 30, t: 'Máy đo pH' },
       ]
     : [
-        { x: X.waste, t: 'Cốc hứng' },
+        { x: wasteRest.x, t: 'Cốc hứng' },
         { x: X.acid, t: `Chai ${acidName}` },
-        { x: X.vessel, t: 'Erlen' },
+        { x: vesselRest.x, t: 'Erlen' },
         { x: X.pipette, t: 'Pipet' },
         { x: X.cylinder, t: 'Ống đong' },
         { x: (X.php + X.mo) / 2, t: 'Chỉ thị' },
@@ -235,8 +238,14 @@ export default function TitrationBenchSvg({ state, onAction, guideTarget, exam, 
 
         {/* Giá buret + giấy trắng / máy khuấy */}
         <g transform={`translate(${SLOT_X}, ${BENCH_Y})`}>
-          <BuretteStand rodX={78} height={BENCH_Y + 10} clampY={TIP_Y - BENCH_Y - 92 * BS} />
-          {curve ? <StirPlate on={v.pos === 'slot' && v.acidMl > 0} /> : <rect x="-58" y="-3" width="116" height="4" rx="1" fill="#fff" stroke="#e2e8f0" />}
+          <BuretteStand rodX={78} height={BENCH_Y + 10} clampY={TIP_Y - BENCH_Y - 92 * BS} baseLeft={66} />
+          {curve ? (
+            <g transform={`translate(0, ${-STAND_BASE_H})`}>
+              <StirPlate on={v.pos === 'slot' && v.acidMl > 0} />
+            </g>
+          ) : (
+            <rect x="-52" y={-STAND_BASE_H - 3} width="104" height="3" rx="1" fill="#fff" stroke="#e2e8f0" />
+          )}
         </g>
 
         {/* Chai axit trên bàn */}
@@ -282,7 +291,7 @@ export default function TitrationBenchSvg({ state, onAction, guideTarget, exam, 
         )}
 
         {/* Bình chuẩn độ */}
-        <Shadow x={vesselRest.x} y={BENCH_Y} rx={54} />
+        <Shadow x={vesselRest.x} y={vesselRest.y} rx={54} />
         <g
           className={cls('vessel', state.probeIn ? 'is-static' : '')}
           style={{ transform: poseOf('vessel', vesselRest) }}
@@ -291,7 +300,7 @@ export default function TitrationBenchSvg({ state, onAction, guideTarget, exam, 
           {curve ? (
             <Beaker100 volumeMl={vol * 2.2} color={colors.bulk} label="" scale={0.9} fast={Boolean(b.open)} />
           ) : (
-            <Erlen fill={vol / 46} color={colors.bulk} local={colors.local} swirl={swirling && drag?.id !== 'vessel'} />
+            <Erlen fill={vol / 46} color={colors.bulk} local={colors.local} swirl={swirling && drag?.id !== 'vessel'} dropKey={dropKey} dropColor={dropColor} />
           )}
         </g>
         {curve && v.pos === 'slot' && v.acidMl > 0 && <rect x={SLOT_X - 10} y={BENCH_Y - vesselBase - 9} width="20" height="5" rx="2.5" fill="#f8fafc" stroke="#94a3b8" className="stir-bar" />}

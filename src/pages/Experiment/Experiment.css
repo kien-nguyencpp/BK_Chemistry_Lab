@@ -388,3 +388,268 @@
   font-size: 0.86rem;
   color: var(--text-secondary);
 }
+
+/* ---------- Lý thuyết & Quy trình (đọc nhanh) ---------- */
+.dv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.dv-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dv-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0;
+}
+.dv-card h3 small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.dv-ico {
+  font-size: 1rem;
+}
+.dv-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent-blue);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.dv-brief {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  padding: 10px 12px;
+  background: var(--accent-blue-light);
+  border-radius: 10px;
+}
+.dv-goals,
+.dv-points,
+.dv-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.dv-points li::marker,
+.dv-goals li::marker,
+.dv-list li::marker {
+  color: var(--accent-blue);
+}
+.dv-points strong {
+  color: var(--text-primary);
+}
+.dv-reactions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dv-eq {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.dv-formulas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+.dv-formula {
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dv-formula > span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-blue-dark);
+}
+.dv-inds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+.dv-ind-name {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  gap: 6px;
+}
+.dv-ind-name span {
+  color: var(--text-muted);
+}
+.dv-ind-bar {
+  height: 10px;
+  border-radius: 99px;
+  margin: 5px 0 3px;
+  border: 1px solid var(--border-light);
+}
+.dv-ind-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.dv-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+}
+.dv-steps li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 0 0 12px;
+}
+.dv-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--border-light);
+}
+.dv-step-n {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: grid;
+  place-items: center;
+}
+.dv-step-t {
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  padding-top: 4px;
+}
+.dv-step-d {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.dv-cta {
+  align-self: flex-start;
+  border: 0;
+  background: var(--accent-blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 9px 16px;
+  border-radius: 10px;
+}
+.dv-cta:hover {
+  background: var(--accent-blue-dark);
+}
+.dv-safety {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.dv-safety .dv-list li::marker {
+  color: var(--accent-amber);
+}
+@media (max-width: 960px) {
+  .dv {
+    grid-template-columns: 1fr;
+  }
+}
+.xp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dv-formula:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.dv-table {
+  margin-top: 4px;
+}
+.dv-table-h {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.dv-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.dv-table th,
+.dv-table td {
+  padding: 7px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-light);
+}
+.dv-table th {
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  background: #f8fafc;
+}
+.dv-table td:first-child,
+.dv-table th:first-child {
+  text-align: left;
+}
+.dv-table td {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.dv-note {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.dv-table--text td {
+  font-family: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+.dv-table--text th {
+  text-align: left;
+}
+.dv-table--text td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}

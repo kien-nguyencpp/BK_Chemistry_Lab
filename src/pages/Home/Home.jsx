@@ -29,7 +29,7 @@ export default function Home({ experiments, progressMap, onSelectExperiment }) {
           <h2 id="exp-list-heading" className="section-title">
             Danh sách thí nghiệm (MVP)
           </h2>
-          <span className="section-count">3 bài thí nghiệm</span>
+          <span className="section-count">{experiments.length} bài thí nghiệm</span>
         </div>
 
         <div className="experiments-grid">

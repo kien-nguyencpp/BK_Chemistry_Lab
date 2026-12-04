@@ -32,6 +32,7 @@ export function LabToolbar({ title, mode, onMode, stepIndex, stepCount, speed, o
   const pct = Math.round((Math.min(stepIndex, stepCount) / stepCount) * 100);
   return (
     <div className="lab-toolbar">
+      <div className="tb-cell tb-cell--mode">
       <div className="seg" role="radiogroup" aria-label="Chế độ">
         <button type="button" role="radio" aria-checked={!exam} className={!exam ? 'on' : ''} onClick={() => onMode('practice')}>
           Luyện tập
@@ -40,7 +41,8 @@ export function LabToolbar({ title, mode, onMode, stepIndex, stepCount, speed, o
           Thi thử
         </button>
       </div>
-      <div className="tb-progress">
+      </div>
+      <div className="tb-cell tb-progress">
         <div className="tb-title">
           <strong>{title}</strong>
           <span>
@@ -51,17 +53,21 @@ export function LabToolbar({ title, mode, onMode, stepIndex, stepCount, speed, o
           <i style={{ width: `${pct}%` }} />
         </div>
       </div>
-      <div className="tb-speed" role="group" aria-label="Tốc độ thời gian">
-        <span>Tốc độ</span>
-        {speeds.map((v) => (
-          <button key={v} type="button" className={speed === v ? 'on' : ''} disabled={speedLocked} onClick={() => onSpeed(v)}>
-            {v}×
-          </button>
-        ))}
-      </div>
+      <div className="tb-cell tb-cell--ctl">
+      {speeds.length > 0 && (
+        <div className="tb-speed" role="group" aria-label="Tốc độ thời gian">
+          <span>Tốc độ</span>
+          {speeds.map((v) => (
+            <button key={v} type="button" className={speed === v ? 'on' : ''} disabled={speedLocked} onClick={() => onSpeed(v)}>
+              {v}×
+            </button>
+          ))}
+        </div>
+      )}
       <button type="button" className="ghost-btn" onClick={onReset}>
         ↺ Làm lại
       </button>
+      </div>
     </div>
   );
 }

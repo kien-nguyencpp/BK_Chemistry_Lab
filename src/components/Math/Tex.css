@@ -1,0 +1,14 @@
+.tex .katex {
+  font-size: 1.08em;
+}
+.tex--block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.tex--block .katex-display {
+  margin: 0;
+}
+.tex--block .katex {
+  font-size: 1.15em;
+}

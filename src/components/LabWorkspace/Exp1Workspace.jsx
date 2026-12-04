@@ -21,7 +21,7 @@ const PHASES = ['Đo nhiệt độ nước thường (t₁)', 'Rót nước nón
 
 const RECORD_ROWS = [
   { key: 't1', label: 't₁', unit: '°C', desc: 'Nước thường trong Becher 1', step: STEP.T1 },
-  { key: 't2', label: 't₂', unit: '°C', desc: 'Nước nóng trong NLK sau ~2 phút', step: STEP.T2 },
+  { key: 't2', label: 't₂', unit: '°C', desc: 'Nước nóng trong nhiệt lượng kế sau ~2 phút', step: STEP.T2 },
   { key: 't3', label: 't₃', unit: '°C', desc: 'Hỗn hợp cân bằng sau ~2 phút', step: STEP.T3 },
 ];
 

@@ -50,10 +50,10 @@ function runSteps(subId, r) {
     { key: 'H', short: `Lấy ${v.h} ml H₂SO₄ vào ống nghiệm`, text: `Kéo ống nghiệm vào dưới buret H₂SO₄, mở van lấy đúng ${v.h},00 ml (gần vạch thì nhỏ giọt).` },
     { key: 'T', short: `Lấy ${v.t} ml Na₂S₂O₃ vào bình`, text: `Kéo bình tam giác vào dưới buret Na₂S₂O₃, lấy đúng ${v.t},00 ml.` },
     { key: 'W', short: `Lấy ${v.w} ml nước cất vào bình`, text: `Chuyển bình sang dưới buret nước cất, lấy đúng ${v.w},00 ml.` },
-    { key: 'BACK', short: 'Đặt bình trước tấm giấy dấu X', text: 'Kéo bình tam giác về vị trí quan sát (phía trước tấm giấy có dấu X).' },
+    { key: 'BACK', short: 'Đưa bình về vị trí quan sát', text: 'Kéo bình tam giác về vị trí quan sát (đế trắng bên phải giá ống nghiệm).' },
     { key: 'POUR', short: 'Đổ nhanh & bấm giờ', text: 'Kéo ống nghiệm đổ nhanh vào bình, đồng thời bấm "Bắt đầu" trên đồng hồ.' },
     { key: 'SHAKE', short: 'Lắc nhẹ cho đều', text: 'Bấm "Lắc bình" (hoặc bấm vào bình) để trộn đều dung dịch.' },
-    { key: 'STOP', short: 'Bấm dừng khi vừa đục', text: 'Quan sát kính lúp: khi dung dịch vừa chớm đục (dấu X bắt đầu mờ) thì bấm "Dừng".' },
+    { key: 'STOP', short: 'Bấm dừng khi vừa đục', text: 'Quan sát kính lúp (phóng to thành bình): khi dung dịch vừa chớm đục, bắt đầu có hạt lơ lửng thì bấm "Dừng".' },
     { key: 'REC', short: `Ghi Δt${'₁₂₃'[r]}`, text: `Đọc đồng hồ và ghi Δt${'₁₂₃'[r]} (giây) vào sổ.` },
     { key: 'WASH', short: 'Đổ bỏ & tráng bình', text: 'Kéo bình vào bồn rửa để đổ bỏ, rồi bấm "Tráng nước cất" để rửa sạch lưu huỳnh bám thành bình.' },
   ].map((s) => ({ ...s, key: `${s.key}${r}`, base: s.key, phase: r, run: r }));
@@ -234,7 +234,7 @@ export function applyKinAction(state, action, mode = 'practice') {
     case 'POUR': {
       if (state.tube.h + state.tube.t + state.tube.w === 0) return reject('Ống nghiệm đang trống.');
       if (state.flask.empty) return reject('Bình tam giác đang trống.');
-      if (state.flask.pos !== 'home') return reject('Hãy đưa bình về vị trí quan sát (trước tấm giấy dấu X) rồi mới đổ.');
+      if (state.flask.pos !== 'home') return reject('Hãy đưa bình về vị trí quan sát rồi mới đổ.');
       if (!exam && state.step < idx('POUR')) return reject('Chưa lấy đủ hoá chất – làm theo đúng các bước.');
       const f = state.flask;
       const t = state.tube;
@@ -294,7 +294,7 @@ export function applyKinAction(state, action, mode = 'practice') {
         if (state.endAt === null) return reject('Chưa đổ hoá chất – chưa có gì để đo.');
         if (state.shakenAt === null) return reject('Hãy lắc nhẹ bình cho đều trước.');
         const te = state.endAt - state.pourAt;
-        if (t < state.endAt - (1 + 0.02 * te)) return reject('Dung dịch vẫn còn trong – dấu X còn rõ nét. Tiếp tục quan sát!');
+        if (t < state.endAt - (1 + 0.02 * te)) return reject('Dung dịch vẫn còn trong suốt. Tiếp tục quan sát!');
         if (t > state.endAt + (2 + 0.08 * te)) return { nextState: state, valid: false, message: 'Dung dịch đã đục rõ – đã quá thời điểm "vừa đục". Bấm "Làm lại lần này".', redo: true };
       }
       const mistakes = [...state.mistakes];
@@ -315,7 +315,7 @@ export function applyKinAction(state, action, mode = 'practice') {
       if (state.flask.empty) return reject('Bình đang trống.');
       const first = state.pourAt !== null && state.shakenAt === null;
       const step = first && (exam || state.sw.start !== null) ? Math.max(state.step, idx('STOP')) : state.step;
-      return ok({ ...state, shakenAt: first ? state.simTime : state.shakenAt, step }, first ? 'Đã lắc đều. Quan sát dấu X qua kính lúp, bấm "Dừng" khi dung dịch vừa đục.' : 'Đã lắc bình.');
+      return ok({ ...state, shakenAt: first ? state.simTime : state.shakenAt, step }, first ? 'Đã lắc đều. Quan sát độ đục qua kính lúp, bấm "Dừng" khi dung dịch vừa đục.' : 'Đã lắc bình.');
     }
 
     case 'RECORD': {

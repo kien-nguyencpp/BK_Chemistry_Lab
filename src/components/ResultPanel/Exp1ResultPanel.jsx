@@ -5,7 +5,10 @@ import {
   calculateM0C0FromMeasurements,
   diagnoseMistakeCode,
 } from '../../simulation/calorimetryEngine';
+import CalcBlock from './CalcBlock';
 import './ResultPanel.css';
+
+const dec = (v) => String(v).replace('.', '{,}');
 
 function grade(errPct) {
   if (errPct <= 10) return { label: 'Tốt', cls: 'good' };
@@ -14,7 +17,6 @@ function grade(errPct) {
 }
 
 export default function Exp1ResultPanel({ labData, onRetry }) {
-  const [studentInput, setStudentInput] = useState('');
   const [checked, setChecked] = useState(false);
 
   if (!labData || !labData.completed) {
@@ -28,9 +30,6 @@ export default function Exp1ResultPanel({ labData, onRetry }) {
 
   const { t1, t2, t3, records = {}, trueM0c0, params, mistakes = [], samples = [], events = [], examMode } = labData;
   const ref = calculateM0C0FromMeasurements(t1, t2, t3);
-  const parsed = parseFloat(String(studentInput).replace(',', '.'));
-  const tol = Math.max(0.5, Math.abs(ref ?? 0) * 0.03);
-  const isCorrect = !Number.isNaN(parsed) && ref !== null && Math.abs(parsed - ref) <= tol;
 
   const hasTruth = typeof trueM0c0 === 'number' && ref !== null;
   const errPct = hasTruth ? (Math.abs(ref - trueM0c0) / trueM0c0) * 100 : null;
@@ -87,34 +86,31 @@ export default function Exp1ResultPanel({ labData, onRetry }) {
 
       <div className="detail-card">
         <h3>2. Tự tính m₀c₀</h3>
-        <p className="mono equation-box">m₀c₀ = m·c·[(t₃ − t₁) − (t₂ − t₃)] / (t₂ − t₃)</p>
-        <div className="rp-input-row">
-          <input
-            inputMode="decimal"
-            placeholder="m₀c₀ (cal/°C)"
-            value={studentInput}
-            onChange={(e) => {
-              setStudentInput(e.target.value);
-              setChecked(false);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && setChecked(true)}
+        {ref !== null && (
+          <CalcBlock
+            exam={examMode}
+            formulas={[String.raw`(m\,c + m_0c_0)(t_2 - t_3) = m\,c\,(t_3 - t_1)`, String.raw`m_0c_0 = m\,c\,\dfrac{(t_3 - t_1) - (t_2 - t_3)}{t_2 - t_3}`]}
+            finalLabel="m₀c₀"
+            finalUnit="cal/°C"
+            onChecked={() => setChecked(true)}
+            steps={[
+              { note: 'Độ tăng nhiệt độ của nước lạnh', tex: String.raw`t_3 - t_1 = ${dec(t3)} - ${dec(t1)}`, ans: t3 - t1, unit: '°C', digits: 1, tol: 0.051 },
+              { note: 'Độ giảm nhiệt độ của nước nóng (và nhiệt lượng kế)', tex: String.raw`t_2 - t_3 = ${dec(t2)} - ${dec(t3)}`, ans: t2 - t3, unit: '°C', digits: 1, tol: 0.051 },
+              {
+                note: String.raw`Thay vào công thức với $m\,c = 50 \cdot 1 = 50$ cal/°C`,
+                tex: String.raw`m_0c_0 = 50 \cdot \dfrac{${dec(+(t3 - t1).toFixed(1))} - ${dec(+(t2 - t3).toFixed(1))}}{${dec(+(t2 - t3).toFixed(1))}}`,
+                ans: ref,
+                unit: 'cal/°C',
+                digits: 2,
+                tol: Math.max(0.5, Math.abs(ref) * 0.03),
+              },
+            ]}
           />
-          <button type="button" className="action-btn action-btn--primary" onClick={() => setChecked(true)}>
-            Kiểm tra
-          </button>
-        </div>
-
-        {checked && (
-          <div className={`feedback-banner ${isCorrect ? 'feedback-banner--ok' : 'feedback-banner--warn'}`} style={{ marginTop: 10 }}>
-            {isCorrect
-              ? `Chính xác! Từ số liệu của bạn: m₀c₀ = ${ref} cal/°C.`
-              : `Chưa đúng. Thay số: m₀c₀ = 50·[(${t3} − ${t1}) − (${t2} − ${t3})] / (${t2} − ${t3}) = ${ref} cal/°C.`}
-          </div>
         )}
 
         {checked && hasTruth && (
           <div className="truth">
-            <h4>So với nhiệt dung thật của NLK trong lần làm này</h4>
+            <h4>So với nhiệt dung thật của nhiệt lượng kế trong lần làm này</h4>
             <div className="bars">
               <div className="bar-row">
                 <span>Của bạn</span>
@@ -145,7 +141,7 @@ export default function Exp1ResultPanel({ labData, onRetry }) {
         <h3>3. Phân tích sai số {examMode && <span className="exam-pill">Thi thử · Điểm quy trình {procedureScore}/10</span>}</h3>
         {codes.length === 0 ? (
           <div className="feedback-banner feedback-banner--ok">
-            Quy trình chuẩn, không có lỗi thao tác. Sai lệch nhỏ còn lại (thường 3–8%, m₀c₀ hơi thấp) là do NLK không cách nhiệt tuyệt đối:
+            Quy trình chuẩn, không có lỗi thao tác. Sai lệch nhỏ còn lại (thường 3–8%, m₀c₀ hơi thấp) là do nhiệt lượng kế không cách nhiệt tuyệt đối:
             hệ vẫn mất nhiệt ra môi trường trong 2 phút chờ, nên t₃ đo được hơi thấp hơn lý tưởng.
           </div>
         ) : (
@@ -173,11 +169,11 @@ export default function Exp1ResultPanel({ labData, onRetry }) {
       <div className="detail-card">
         <h3>4. Ý nghĩa & lưu ý khi thi</h3>
         <p>
-          <strong>m₀c₀</strong> là nhiệt dung của nhiệt lượng kế (becher trong + nhiệt kế + đũa khuấy): lượng nhiệt cần để NLK tăng 1°C. Giá trị
+          <strong>m₀c₀</strong> là nhiệt dung của nhiệt lượng kế (becher trong + nhiệt kế + đũa khuấy): lượng nhiệt cần để nhiệt lượng kế tăng 1°C. Giá trị
           này dùng lại cho TN2–TN4.
         </p>
         <ul>
-          <li>Chờ ~2 phút trước khi đọc t₂ để thành NLK cân bằng với nước nóng.</li>
+          <li>Chờ ~2 phút trước khi đọc t₂ để thành nhiệt lượng kế cân bằng với nước nóng.</li>
           <li>Đổ nước lạnh nhanh qua phễu, khuấy đều bằng đũa thủy tinh, không khuấy bằng nhiệt kế vì dễ vỡ bầu.</li>
           <li>Đọc nhiệt kế khi cột chất lỏng đã đứng yên, mắt ngang vạch, ước lượng đến 1/2 vạch chia.</li>
         </ul>

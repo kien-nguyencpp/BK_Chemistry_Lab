@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import TempChart from '../Equipment/TempChart';
 import { RX_CONST, RX_INFO, computeRxResult, diagnoseRx, getRxRecordRows } from '../../simulation/reactionEngine';
+import { RichText, Tex } from '../Math/Tex';
+import CalcBlock from './CalcBlock';
 import './ResultPanel.css';
 
 function grade(errPct) {
@@ -10,7 +12,14 @@ function grade(errPct) {
 }
 
 const fmt = (v, d = 2) => (typeof v === 'number' ? v.toFixed(d).replace('.', ',') : '—');
+const tx = (v, d = 2) => fmt(v, d).replace(',', '{,}');
 const kJ = (cal) => (cal * 4.184) / 1000;
+
+const CE = {
+  tn2: String.raw`\ce{HCl + NaOH -> NaCl + H2O}`,
+  tn3: String.raw`\ce{CuSO4 (r) ->[H2O] Cu^2+ (dd) + SO4^2- (dd)}`,
+  tn4: String.raw`\ce{NH4Cl (r) ->[H2O] NH4+ (dd) + Cl- (dd)}`,
+};
 
 const NOTES = {
   tn2: [
@@ -21,18 +30,17 @@ const NOTES = {
   ],
   tn3: [
     'CuSO₄ khan hoà tan tỏa nhiệt mạnh (ΔH ≈ −15,9 kcal/mol ≈ −66,5 kJ/mol); dung dịch chuyển xanh lam do tạo ion [Cu(H₂O)₆]²⁺.',
-    'Định luật Hess: ΔH(CuSO₄ khan → dd) = ΔH(CuSO₄ khan → CuSO₄·5H₂O) + ΔH(CuSO₄·5H₂O → dd).',
-    'CuSO₄ khan hút ẩm nhanh: cân nhanh, đậy nắp lọ ngay, cho vào NLK nhanh rồi khuấy tan hết.',
+    'Định luật Hess: $\\Delta H_{\\text{khan}\\to\\text{dd}} = \\Delta H_{\\text{khan}\\to\\ce{CuSO4.5H2O}} + \\Delta H_{\\ce{CuSO4.5H2O}\\to\\text{dd}}$.',
+    'CuSO₄ khan hút ẩm nhanh: cân nhanh, đậy nắp lọ ngay, cho vào nhiệt lượng kế nhanh rồi khuấy tan hết.',
   ],
   tn4: [
     'NH₄Cl hoà tan thu nhiệt (ΔH ≈ +3,5 kcal/mol ≈ +14,8 kJ/mol) nên nhiệt độ giảm: t₂ < t₁ và ΔH > 0.',
     'Ghi nhiệt độ thấp nhất (cực tiểu) khi chất rắn đã tan hết.',
-    'Công thức giống TN3: Q = (m·c + m₀c₀)(t₂ − t₁), ΔH = −Q/n.',
+    'Công thức giống TN3: $Q = (m\\,c + m_0c_0)(t_2 - t_1)$, $\\Delta H = -Q/n$.',
   ],
 };
 
 export default function ReactionResultPanel({ labData, onRetry }) {
-  const [input, setInput] = useState('');
   const [checked, setChecked] = useState(false);
 
   if (!labData || !labData.completed) {
@@ -51,9 +59,6 @@ export default function ReactionResultPanel({ labData, onRetry }) {
   const resTrueM0 = computeRxResult(subId, records, trueM0c0);
   const v = (k) => records[k]?.value;
 
-  const parsed = parseFloat(String(input).replace(',', '.'));
-  const tol = Math.max(60, Math.abs(res?.dH ?? 0) * 0.03);
-  const isCorrect = res && !Number.isNaN(parsed) && Math.abs(parsed - res.dH) <= tol;
   const errPct = res ? (Math.abs(res.dH - info.dH) / Math.abs(info.dH)) * 100 : null;
   const g = errPct !== null ? grade(errPct) : null;
   const barMax = res ? Math.max(Math.abs(info.dH), Math.abs(res.dH), 1) * 1.2 : 1;
@@ -67,22 +72,22 @@ export default function ReactionResultPanel({ labData, onRetry }) {
 
   const m0c0Effect = res && resTrueM0 ? Math.abs(res.dH - resTrueM0.dH) / Math.abs(info.dH) * 100 : 0;
 
-  const workedSolution =
+  const calcSteps =
     res &&
     (subId === 'tn2'
       ? [
-          `m_dd = (V₁ + V₂)·d = (${fmt(v('vA'))} + ${fmt(v('vB'))})·1,02 = ${fmt(res.mDd)} g`,
-          `Δt = t₃ − (t₁ + t₂)/2 = ${fmt(v('t3'), 1)} − (${fmt(v('t1'), 1)} + ${fmt(v('t2'), 1)})/2 = ${fmt(res.dT)} °C`,
-          `Q = (m_dd·c + m₀c₀)·Δt = (${fmt(res.mDd)}·1 + ${fmt(m0c0)})·${fmt(res.dT)} = ${fmt(res.Q, 1)} cal`,
-          `n = C·V = 1·${fmt(Math.min(v('vA'), v('vB')))}/1000 = ${fmt(res.n, 5)} mol`,
-          `ΔH = −Q/n = ${res.dH.toLocaleString('vi-VN')} cal/mol`,
+          { note: 'Khối lượng dung dịch sau trộn', tex: String.raw`m_{dd} = (V_1 + V_2)\,d = (${tx(v('vA'))} + ${tx(v('vB'))}) \cdot 1{,}02`, ans: res.mDd, unit: 'g', digits: 2 },
+          { note: 'Độ tăng nhiệt độ (nhiệt độ đầu lấy trung bình)', tex: String.raw`\Delta t = t_3 - \dfrac{t_1 + t_2}{2} = ${tx(v('t3'), 1)} - \dfrac{${tx(v('t1'), 1)} + ${tx(v('t2'), 1)}}{2}`, ans: res.dT, unit: '°C', digits: 2, tol: 0.03 },
+          { note: 'Nhiệt lượng tỏa ra', tex: String.raw`Q = (m_{dd}c + m_0c_0)\,\Delta t = (${tx(res.mDd)} \cdot 1 + ${tx(m0c0)}) \cdot ${tx(res.dT)}`, ans: res.Q, unit: 'cal', digits: 1 },
+          { note: 'Số mol nước tạo thành (theo chất phản ứng hết)', tex: String.raw`n = C\,V = \dfrac{1 \cdot ${tx(Math.min(v('vA'), v('vB')))}}{1000}`, ans: res.n, unit: 'mol', digits: 5, tol: 0.00003 },
+          { note: 'Hiệu ứng nhiệt cho 1 mol', tex: String.raw`\Delta H = -\dfrac{Q}{n} = -\dfrac{${tx(res.Q, 1)}}{${tx(res.n, 5)}}`, ans: res.dH, unit: 'cal/mol', digits: 0, tol: Math.max(60, Math.abs(res.dH) * 0.03) },
         ]
       : [
-          `m_dd = m_nước + m = 50 + ${fmt(v('m'))} = ${fmt(res.mDd)} g`,
-          `Δt = t₂ − t₁ = ${fmt(v('t2'), 1)} − ${fmt(v('t1'), 1)} = ${fmt(res.dT)} °C`,
-          `Q = (m_dd·c + m₀c₀)·Δt = (${fmt(res.mDd)}·1 + ${fmt(m0c0)})·${fmt(res.dT)} = ${fmt(res.Q, 1)} cal`,
-          `n = m/M = ${fmt(v('m'))}/${fmt(info.M)} = ${fmt(res.n, 5)} mol`,
-          `ΔH = −Q/n = ${res.dH.toLocaleString('vi-VN')} cal/mol`,
+          { note: 'Khối lượng dung dịch', tex: String.raw`m_{dd} = m_{\text{nước}} + m = 50 + ${tx(v('m'))}`, ans: res.mDd, unit: 'g', digits: 2 },
+          { note: info.exo ? 'Độ tăng nhiệt độ' : 'Độ biến thiên nhiệt độ (âm vì thu nhiệt)', tex: String.raw`\Delta t = t_2 - t_1 = ${tx(v('t2'), 1)} - ${tx(v('t1'), 1)}`, ans: res.dT, unit: '°C', digits: 2, tol: 0.03 },
+          { note: 'Nhiệt lượng', tex: String.raw`Q = (m_{dd}c + m_0c_0)\,\Delta t = (${tx(res.mDd)} \cdot 1 + ${tx(m0c0)}) \cdot ${tx(res.dT)}`, ans: res.Q, unit: 'cal', digits: 1 },
+          { note: 'Số mol chất tan', tex: String.raw`n = \dfrac{m}{M} = \dfrac{${tx(v('m'))}}{${tx(info.M)}}`, ans: res.n, unit: 'mol', digits: 5, tol: 0.00003 },
+          { note: 'Nhiệt hòa tan cho 1 mol', tex: String.raw`\Delta H = -\dfrac{Q}{n} = -\dfrac{${tx(res.Q, 1)}}{${tx(res.n, 5)}}`, ans: res.dH, unit: 'cal/mol', digits: 0, tol: Math.max(60, Math.abs(res.dH) * 0.03) },
         ]);
 
   return (
@@ -109,7 +114,7 @@ export default function ReactionResultPanel({ labData, onRetry }) {
             ))}
             <tr>
               <td>
-                <strong>m₀c₀</strong> <span className="muted">Nhiệt dung NLK dùng để tính</span>
+                <strong>m₀c₀</strong> <span className="muted">Nhiệt dung nhiệt lượng kế dùng để tính</span>
               </td>
               <td className="mono">{fmt(m0c0)} cal/°C</td>
             </tr>
@@ -127,35 +132,19 @@ export default function ReactionResultPanel({ labData, onRetry }) {
 
       <div className="detail-card">
         <h3>2. Tự tính ΔH</h3>
-        <p className="mono equation-box">
-          {subId === 'tn2' ? 'Q = (m_dd·c + m₀c₀)·[t₃ − (t₁+t₂)/2] ;  ΔH = −Q/n' : 'Q = (m_dd·c + m₀c₀)·(t₂ − t₁) ;  ΔH = −Q/n'}
-        </p>
-        <div className="rp-input-row">
-          <input
-            inputMode="decimal"
-            placeholder="ΔH (cal/mol)"
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              setChecked(false);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && setChecked(true)}
+        {res && (
+          <CalcBlock
+            exam={examMode}
+            formulas={[
+              subId === 'tn2'
+                ? String.raw`Q = (m_{dd}c + m_0c_0)\left[t_3 - \dfrac{t_1 + t_2}{2}\right], \qquad \Delta H = -\dfrac{Q}{n}`
+                : String.raw`Q = (m_{dd}c + m_0c_0)(t_2 - t_1), \qquad \Delta H = -\dfrac{Q}{n}`,
+            ]}
+            finalLabel="ΔH"
+            finalUnit="cal/mol"
+            steps={calcSteps}
+            onChecked={() => setChecked(true)}
           />
-          <button type="button" className="action-btn action-btn--primary" onClick={() => setChecked(true)}>
-            Kiểm tra
-          </button>
-        </div>
-        {checked && res && (
-          <div className={`feedback-banner ${isCorrect ? 'feedback-banner--ok' : 'feedback-banner--warn'}`} style={{ marginTop: 10 }}>
-            {isCorrect ? 'Chính xác! ' : 'Chưa đúng – xem lời giải với số liệu của bạn: '}
-            <ol className="worked">
-              {workedSolution.map((l) => (
-                <li key={l} className="mono">
-                  {l}
-                </li>
-              ))}
-            </ol>
-          </div>
         )}
 
         {checked && res && (
@@ -192,7 +181,7 @@ export default function ReactionResultPanel({ labData, onRetry }) {
         <h3>3. Phân tích sai số {examMode && <span className="exam-pill">Thi thử · Điểm quy trình {procedureScore}/10</span>}</h3>
         {codes.length === 0 ? (
           <div className="feedback-banner feedback-banner--ok">
-            Quy trình chuẩn, không có lỗi thao tác. Sai lệch nhỏ còn lại đến từ việc NLK không cách nhiệt tuyệt đối và từ giá trị m₀c₀ đo ở TN1.
+            Quy trình chuẩn, không có lỗi thao tác. Sai lệch nhỏ còn lại đến từ việc nhiệt lượng kế không cách nhiệt tuyệt đối và từ giá trị m₀c₀ đo ở TN1.
           </div>
         ) : (
           <ul className="diag">
@@ -218,12 +207,12 @@ export default function ReactionResultPanel({ labData, onRetry }) {
 
       <div className="detail-card">
         <h3>4. Ý nghĩa & lưu ý khi thi</h3>
-        <p className="mono equation-box" style={{ marginBottom: 8 }}>
-          {info.equation}
-        </p>
+        <div className="equation-box tex-box" style={{ marginBottom: 8 }}>
+          <Tex block>{CE[subId]}</Tex>
+        </div>
         <ul>
           {NOTES[subId].map((n) => (
-            <li key={n}>{n}</li>
+            <RichText key={n} as="li" text={n} />
           ))}
         </ul>
       </div>

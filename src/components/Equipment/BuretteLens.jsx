@@ -64,9 +64,12 @@ export default function BuretteLens({ reading, color = 'rgba(125,211,252,0.55)',
           );
         })}
         {reading === null && (
-          <text x={c} y={c + 4} textAnchor="middle" fontSize="12" fill="#64748b">
-            Buret trống
-          </text>
+          <g>
+            <rect x={c - 38} y={c - 52} width="76" height="22" rx="11" fill="#fff" stroke="#cbd5e1" />
+            <text x={c} y={c - 37} textAnchor="middle" fontSize="12" fill="#64748b">
+              Buret trống
+            </text>
+          </g>
         )}
       </g>
       <circle cx={c} cy={c} r={r} fill="url(#bLensGlare)" />

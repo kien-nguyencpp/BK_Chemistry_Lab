@@ -6,7 +6,7 @@ export default function ExperimentCard({ experiment, progress, onSelect }) {
   return (
     <article className={`exp-card ${isReady ? 'exp-card--ready' : ''}`}>
       <div className="exp-card-header">
-        <span className="exp-code mono">{experiment.code}</span>
+        <span className="exp-code">{experiment.code}</span>
         <span
           className={`exp-status ${
             isReady ? 'exp-status--ready' : 'exp-status--soon'

@@ -169,3 +169,154 @@
   gap: 3px;
   font-size: 0.8rem;
 }
+.equation-box.tex-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+.worked .tex {
+  display: inline-block;
+  padding: 2px 0;
+}
+
+/* ---------- Khối tự tính từng bước ---------- */
+.cb {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cb-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+.cb-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cb-step {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: #fff;
+}
+.cb-step--ok {
+  border-color: #a7f3d0;
+  background: #f0fdf4;
+}
+.cb-step--bad {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.cb-step--shown {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.cb-n {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.cb-step--ok .cb-n {
+  background: var(--accent-green);
+}
+.cb-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cb-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.cb-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.cb-line > .tex {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.cb-ans {
+  color: var(--accent-green);
+}
+.cb-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cb-input input {
+  width: 110px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9rem;
+}
+.cb-unit {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.cb-input button {
+  border: 0;
+  background: var(--accent-blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.cb-input button:disabled {
+  opacity: 0.45;
+}
+.cb-bad {
+  font-size: 0.8rem;
+  color: var(--accent-red);
+}
+.cb-shown {
+  font-size: 0.8rem;
+  color: var(--accent-amber);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  font-size: inherit;
+}
+.truth--locked {
+  border-style: dashed;
+  background: transparent;
+}
+.truth--locked h4::before {
+  content: '🔒 ';
+}
+.truth--locked p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.rp-pending {
+  font-family: var(--font-sans, inherit);
+  font-size: 0.8rem;
+}

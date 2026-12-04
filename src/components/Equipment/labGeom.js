@@ -39,3 +39,20 @@ export const padPos = (x, y, W, VB_Y, VB_H) => ({ left: `${(x / W) * 100}%`, top
 
 /** Pipet bầu: vạch mức (y) và số px mỗi ml ở thân trên. */
 export const PIPET = { MARK: -190, ML_PX: 18 };
+
+/** Chiều cao đế giá buret – bình đặt dưới buret phải đứng trên đế. */
+export const STAND_BASE_H = 10;
+
+/** Hình học bình định mức 100 ml: bầu chứa ~94 ml, cổ dài có vạch mức ở 100 ml. */
+export const VFLASK = { BULB_ML: 94, BULB_TOP: -100, NECK_PX: 12, NECK_W: 14, TOP: -236 };
+export const vfY = (ml) => {
+  const { BULB_ML, BULB_TOP, NECK_PX } = VFLASK;
+  if (ml <= BULB_ML) {
+    // bầu gần tròn: mực nước tăng nhanh ở đáy rộng, chậm dần lên vai bình
+    const f = ml / BULB_ML;
+    return -4 + (BULB_TOP + 4) * (1 - Math.cos((f * Math.PI) / 2)) ** 0.85;
+  }
+  return BULB_TOP - (ml - BULB_ML) * NECK_PX;
+};
+export const vfMarkY = () => vfY(100);
+

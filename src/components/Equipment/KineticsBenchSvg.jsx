@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BURETTE_NAMES, kinOpacity } from '../../simulation/kineticsEngine';
-import { BenchBackdrop, BenchLabel, Burette, Erlen, LabDefs, Shadow, Sink, TestTube, TubeRack, XCard } from './labParts';
+import { BenchBackdrop, BenchLabel, Burette, Erlen, LabDefs, Shadow, Sink, TestTube, TubeRack } from './labParts';
 import { HoldButton } from './BenchPads';
 import { KIN_COLORS, kinMixColor as mixColor, padPos } from './labGeom';
 
@@ -18,6 +18,7 @@ const BX = { H: 96, T: 218, W: 340 };
 const RACK_X = 488;
 const FLASK_X = 640;
 const SINK_X = 860;
+const BASE_H = 10; // đế giá buret – bình đặt dưới buret đứng trên đế
 
 const inZone = (z, p) => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2;
 
@@ -28,8 +29,8 @@ export default function KineticsBenchSvg({ state, onAction, guideTarget, exam, s
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const tubeAt = (pos) => (pos === 'home' ? { x: RACK_X, y: BENCH_Y - 4 } : { x: BX[pos], y: BENCH_Y });
-  const flaskAt = (pos) => (pos === 'home' ? { x: FLASK_X, y: BENCH_Y } : { x: BX[pos], y: BENCH_Y });
+  const tubeAt = (pos) => (pos === 'home' ? { x: RACK_X, y: BENCH_Y - 4 } : { x: BX[pos], y: BENCH_Y - BASE_H });
+  const flaskAt = (pos) => (pos === 'home' ? { x: FLASK_X, y: BENCH_Y } : { x: BX[pos], y: BENCH_Y - BASE_H });
   const tubeRest = tubeAt(state.tube.pos);
   const flaskRest = flaskAt(state.flask.pos);
 
@@ -108,7 +109,7 @@ export default function KineticsBenchSvg({ state, onAction, guideTarget, exam, s
   const open = state.open;
   const b = state.burettes[sel];
   const flowTarget = (k) =>
-    state.tube.pos === k ? BENCH_Y - Math.max(8, Math.min(1, tubeMl / 22) * 140) : state.flask.pos === k ? BENCH_Y - 2 - Math.max(4, Math.min(1, flaskMl / 72) * 84) : BENCH_Y - 4;
+    state.tube.pos === k ? BENCH_Y - BASE_H - Math.max(8, Math.min(1, tubeMl / 22) * 140) : state.flask.pos === k ? BENCH_Y - BASE_H - 2 - Math.max(4, Math.min(1, flaskMl / 72) * 84) : BENCH_Y - BASE_H - 2;
 
   return (
     <>
@@ -166,17 +167,18 @@ export default function KineticsBenchSvg({ state, onAction, guideTarget, exam, s
           );
         })}
 
-        {/* Giá ống nghiệm, tấm giấy X, bồn rửa */}
+        {/* Giá ống nghiệm, vị trí quan sát, bồn rửa */}
         <g transform={`translate(${RACK_X}, ${BENCH_Y})`}>
           <TubeRack />
         </g>
-        <g transform={`translate(${FLASK_X}, ${BENCH_Y - 2})`}>
-          <XCard width={170} height={104} />
+        {/* Vị trí quan sát: đế trắng để nhìn rõ độ đục */}
+        <g transform={`translate(${FLASK_X}, ${BENCH_Y})`}>
+          <rect x="-72" y="-5" width="144" height="5" rx="2" fill="#f8fafc" stroke="#cbd5e1" />
         </g>
         <g transform={`translate(${SINK_X}, ${BENCH_Y})`}>
           <Sink width={160} />
         </g>
-        <Shadow x={flaskRest.x} y={BENCH_Y} rx={52} />
+        <Shadow x={flaskRest.x} y={flaskRest.y} rx={52} />
 
         {/* Bình tam giác */}
         <g
@@ -198,9 +200,9 @@ export default function KineticsBenchSvg({ state, onAction, guideTarget, exam, s
         )}
 
         {[
-          { x: 218, t: 'Giá buret (đã nạp sẵn, vạch 0)' },
-          { x: RACK_X, t: `Ống nghiệm · ${tubeMl.toFixed(1)} ml` },
-          { x: FLASK_X, t: `Bình · ${flaskMl.toFixed(1)} ml` },
+          ...(state.tube.pos === 'home' && state.flask.pos === 'home' ? [{ x: 218, t: 'Giá 3 buret (đã nạp sẵn)' }] : []),
+          { x: tubeRest.x, t: state.tube.pos === 'home' ? `Ống nghiệm · ${tubeMl.toFixed(1)} ml` : 'Ống nghiệm' },
+          { x: flaskRest.x, t: state.flask.pos === 'home' ? `Bình · ${flaskMl.toFixed(1)} ml` : 'Bình' },
           { x: SINK_X, t: 'Bồn rửa' },
         ].map((l) => (
           <BenchLabel key={l.t} x={l.x} y={BENCH_Y + 38} text={l.t} />

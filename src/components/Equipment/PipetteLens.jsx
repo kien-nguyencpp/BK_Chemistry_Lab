@@ -1,19 +1,18 @@
 /**
- * Kính lúp thân trên pipet bầu: vạch mức (vòng đen) và mặt khum.
- * `fill` = ml trên (+) / dưới (−) vạch mức; null = rỗng.
+ * Kính lúp ống hẹp có vạch mức (thân pipet bầu, cổ bình định mức): vạch mức (vòng đen) và mặt khum.
+ * `fill` = ml trên (+) / dưới (−) vạch mức; null = rỗng. `pxPerMl` = độ phóng theo ml.
  */
-export default function PipetteLens({ fill, color = 'rgba(254,215,170,0.85)', size = 168 }) {
+export default function PipetteLens({ fill, color = 'rgba(254,215,170,0.85)', size = 168, pxPerMl = 70, tubeW = 28, emptyText = 'Pipet rỗng', label = 'Kính lúp vạch mức pipet' }) {
   const c = size / 2;
   const r = c - 6;
-  const PX = 70;
-  const center = fill == null ? 0 : Math.max(-0.5, Math.min(1.6, fill / 2));
+  const PX = pxPerMl;
+  const center = fill == null ? 0 : Math.max(-35 / PX, Math.min(112 / PX, fill / 2));
   const yOf = (ml) => c - (ml - center) * PX;
-  const tubeX = c - 14;
-  const tubeW = 28;
+  const tubeX = c - tubeW / 2;
   const surf = fill == null ? null : yOf(fill);
   const mark = yOf(0);
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Kính lúp vạch mức pipet">
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
       <defs>
         <clipPath id="pLensClip">
           <circle cx={c} cy={c} r={r} />
@@ -40,11 +39,11 @@ export default function PipetteLens({ fill, color = 'rgba(254,215,170,0.85)', si
         )}
         <ellipse cx={c} cy={mark} rx={tubeW / 2 + 3} ry="3" fill="none" stroke="#0f172a" strokeWidth="2.4" />
         <text x={tubeX + tubeW + 8} y={mark + 4} fontSize="11.5" fontWeight="700" fill="#0f172a">
-          vạch mức
+          vạch
         </text>
         {fill == null && (
           <text x={c} y={c - 20} textAnchor="middle" fontSize="12" fill="#64748b">
-            Pipet rỗng
+            {emptyText}
           </text>
         )}
       </g>

@@ -35,6 +35,8 @@ export const TIT_INFO = {
   tn2: { title: 'Chuẩn độ HCl – phenolphtalein', acid: 'HCl', strong: true, inds: ['php', 'php'] },
   tn3: { title: 'Chuẩn độ HCl – metyl da cam', acid: 'HCl', strong: true, inds: ['mo', 'mo'] },
   tn4: { title: 'Chuẩn độ CH₃COOH – PP & MO', acid: 'CH₃COOH', strong: false, inds: ['php', 'mo'] },
+  // Kiểm tra cuối kì – Yêu cầu 2: chuẩn độ lại dung dịch HCl vừa pha ở Yêu cầu 1
+  yc2: { title: 'Chuẩn độ dung dịch HCl vừa pha', acid: 'HCl', strong: true, inds: ['php', 'php'], fromDilution: true },
 };
 
 /* ------------------------------------------------------------------ */
@@ -183,7 +185,7 @@ const freshVessel = () => ({ acidMl: 0, waterMl: 0, naohMixed: 0, naohLocal: 0, 
 
 export function createTitState(subId, lab) {
   const info = TIT_INFO[subId];
-  const Ca = info.curve ? lab?.hclCurve ?? round(rand(0.099, 0.104), 4) : info.strong ? lab?.hcl ?? round(rand(0.09, 0.115), 4) : lab?.acetic ?? round(rand(0.085, 0.115), 4);
+  const Ca = info.fromDilution ? lab?.finalAcid ?? round(rand(0.097, 0.103), 4) : info.curve ? lab?.hclCurve ?? round(rand(0.099, 0.104), 4) : info.strong ? lab?.hcl ?? round(rand(0.09, 0.115), 4) : lab?.acetic ?? round(rand(0.085, 0.115), 4);
   return {
     subId,
     info,
@@ -239,6 +241,14 @@ export function titColors(s) {
   const bulk = indicatorColor(ind, titPH(s));
   const local = v.naohLocal > 0.004 && ind ? indicatorColor(ind, 12) : null;
   return { bulk: rgba(bulk), local: local ? rgba([local[0], local[1], local[2], clamp(v.naohLocal / 0.15, 0.25, 0.9)]) : null };
+}
+
+/** Màu đậm của giọt NaOH vừa rơi vào dung dịch có chỉ thị (null nếu chưa có chỉ thị). */
+export function titDropColor(s) {
+  const v = s.vessel;
+  if (!(v.indDrops > 0)) return null;
+  const c = indicatorColor(v.ind, 12);
+  return rgba([c[0], c[1], c[2], 0.9]);
 }
 
 /* ------------------------------------------------------------------ */

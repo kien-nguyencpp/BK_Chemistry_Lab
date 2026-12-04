@@ -1,7 +1,7 @@
 /**
  * Engine mô phỏng Bài 2 – TN2 (trung hoà HCl + NaOH), TN3 (hoà tan CuSO₄ khan), TN4 (hoà tan NH₄Cl).
  *
- * Dùng chung mô hình nhiệt với TN1: dung dịch ↔ thành NLK (m₀c₀ thật) ↔ môi trường,
+ * Dùng chung mô hình nhiệt với TN1: dung dịch ↔ thành nhiệt lượng kế (m₀c₀ thật) ↔ môi trường,
  * nhiệt kế có quán tính, dung dịch chưa khuấy bị phân lớp. Nhiệt phản ứng / hoà tan được
  * giải phóng dần: nhanh khi khuấy, rất chậm khi để yên.
  *
@@ -92,24 +92,24 @@ const TN2_STEPS = [
   { key: 'T1', phase: 1, short: 'Đo t₁', text: 'Cắm nhiệt kế vào Becher 1, chờ cột chất lỏng đứng yên rồi đọc và ghi t₁.' },
   { key: 'FILL_B', phase: 2, short: 'Rót HCl vào buret', text: 'Kéo chai HCl 1M lên miệng buret để rót dư.' },
   { key: 'ZERO_B', phase: 2, short: 'Xả bọt khí, chỉnh vạch 0', text: 'Kéo cốc hứng vào dưới buret, xả bọt khí và chỉnh về đúng 0,00 ml.' },
-  { key: 'PLACE_B', phase: 2, short: 'Đặt NLK dưới buret', text: 'Kéo nhiệt lượng kế vào vị trí dưới buret.' },
+  { key: 'PLACE_B', phase: 2, short: 'Đặt nhiệt lượng kế dưới buret', text: 'Kéo nhiệt lượng kế vào vị trí dưới buret.' },
   { key: 'DISP_B', phase: 2, short: 'Xả đến vạch 25,00', text: 'Xả HCl vào nhiệt lượng kế đến đúng vạch 25,00 ml. Đọc vạch buret và ghi V HCl.' },
   { key: 'T2', phase: 3, short: 'Đo t₂', text: 'Cắm nhiệt kế vào nhiệt lượng kế, chờ ổn định rồi đọc và ghi t₂.' },
-  { key: 'MIX', phase: 4, short: 'Đổ nhanh NaOH vào NLK', text: 'Rút nhiệt kế khỏi Becher 1 (nếu còn), kéo Becher 1 đổ nhanh NaOH vào nhiệt lượng kế.' },
+  { key: 'MIX', phase: 4, short: 'Đổ nhanh NaOH vào nhiệt lượng kế', text: 'Rút nhiệt kế khỏi Becher 1 (nếu còn), kéo Becher 1 đổ nhanh NaOH vào nhiệt lượng kế.' },
   { key: 'STIR', phase: 4, short: 'Khuấy đều', text: 'Kéo đũa thủy tinh vào nhiệt lượng kế để khuấy đều.' },
   { key: 'T3', phase: 5, short: 'Ghi t₃ cực đại', text: 'Theo dõi nhiệt kế (và đồ thị). Khi nhiệt độ đạt cao nhất và ngừng tăng, ghi t₃.' },
   { key: 'DONE', phase: 6, short: 'Tính ΔH', text: 'Đã đủ số liệu. Chuyển sang phần Tính toán.' },
 ];
 
-const TN2_PHASES = ['Lấy 25 ml NaOH 1M vào Becher 1', 'Đo nhiệt độ NaOH (t₁)', 'Lấy 25 ml HCl 1M vào NLK', 'Đo nhiệt độ HCl (t₂)', 'Trộn nhanh & khuấy đều', 'Ghi nhiệt độ cực đại (t₃)'];
+const TN2_PHASES = ['Lấy 25 ml NaOH 1M vào Becher 1', 'Đo nhiệt độ NaOH (t₁)', 'Lấy 25 ml HCl 1M vào nhiệt lượng kế', 'Đo nhiệt độ HCl (t₂)', 'Trộn nhanh & khuấy đều', 'Ghi nhiệt độ cực đại (t₃)'];
 
 function solidSteps(info) {
   const ext = info.exo ? 'cực đại' : 'cực tiểu';
   return [
     { key: 'WEIGH', phase: 0, short: `Cân 4,00 g ${info.formula}`, text: `Kéo thìa từ lọ ${info.solid} sang đĩa cân (mỗi lần kéo xúc thêm một ít; quá tay thì bấm "Gạt bớt"). Khi cân chỉ 4,00 ± 0,05 g, đọc và ghi m.` },
-    { key: 'WATER', phase: 1, short: 'Rót 50 ml nước vào NLK', text: 'Kéo ống đong (50 ml nước cất) rót vào nhiệt lượng kế.' },
+    { key: 'WATER', phase: 1, short: 'Rót 50 ml nước vào nhiệt lượng kế', text: 'Kéo ống đong (50 ml nước cất) rót vào nhiệt lượng kế.' },
     { key: 'T1', phase: 2, short: 'Đo t₁', text: 'Cắm nhiệt kế vào nhiệt lượng kế, chờ ổn định rồi đọc và ghi t₁.' },
-    { key: 'ADD', phase: 3, short: `Cho nhanh ${info.formula} vào NLK`, text: `Kéo đĩa cân đổ nhanh ${info.solid} vào nhiệt lượng kế.` },
+    { key: 'ADD', phase: 3, short: `Cho nhanh ${info.formula} vào nhiệt lượng kế`, text: `Kéo đĩa cân đổ nhanh ${info.solid} vào nhiệt lượng kế.` },
     { key: 'STIR', phase: 3, short: 'Khuấy tan hoàn toàn', text: 'Kéo đũa thủy tinh vào khuấy đến khi chất rắn tan hết (có thể khuấy nhiều lần).' },
     { key: 'T2', phase: 4, short: `Ghi t₂ ${ext}`, text: `Theo dõi nhiệt kế. Khi chất rắn tan hết và nhiệt độ đạt ${ext} (ngừng ${info.exo ? 'tăng' : 'giảm'}), ghi t₂.` },
     { key: 'DONE', phase: 5, short: 'Tính ΔH', text: 'Đã đủ số liệu. Chuyển sang phần Tính toán.' },
@@ -117,7 +117,7 @@ function solidSteps(info) {
 }
 
 function solidPhases(info) {
-  return [`Cân 4 g ${info.formula}`, 'Lấy 50 ml nước vào NLK', 'Đo nhiệt độ nước (t₁)', `Cho ${info.formula} vào & khuấy tan`, `Ghi nhiệt độ ${info.exo ? 'cực đại' : 'cực tiểu'} (t₂)`];
+  return [`Cân 4 g ${info.formula}`, 'Lấy 50 ml nước vào nhiệt lượng kế', 'Đo nhiệt độ nước (t₁)', `Cho ${info.formula} vào & khuấy tan`, `Ghi nhiệt độ ${info.exo ? 'cực đại' : 'cực tiểu'} (t₂)`];
 }
 
 export function getRxSteps(subId) {
@@ -136,14 +136,14 @@ export function getRxRecordRows(subId) {
       { key: 'vA', label: 'V₁', unit: 'ml', desc: 'Thể tích NaOH đã lấy (đọc buret)', step: 'DISP_A', digits: 2 },
       { key: 't1', label: 't₁', unit: '°C', desc: 'Nhiệt độ NaOH trong Becher 1', step: 'T1', digits: 1 },
       { key: 'vB', label: 'V₂', unit: 'ml', desc: 'Thể tích HCl đã lấy (đọc buret)', step: 'DISP_B', digits: 2 },
-      { key: 't2', label: 't₂', unit: '°C', desc: 'Nhiệt độ HCl trong NLK', step: 'T2', digits: 1 },
+      { key: 't2', label: 't₂', unit: '°C', desc: 'Nhiệt độ HCl trong nhiệt lượng kế', step: 'T2', digits: 1 },
       { key: 't3', label: 't₃', unit: '°C', desc: 'Nhiệt độ cực đại sau khi trộn', step: 'T3', digits: 1 },
     ];
   }
   const info = RX_INFO[subId];
   return [
     { key: 'm', label: 'm', unit: 'g', desc: `Khối lượng ${info.formula} (đọc trên cân)`, step: 'WEIGH', digits: 2 },
-    { key: 't1', label: 't₁', unit: '°C', desc: 'Nhiệt độ nước ban đầu trong NLK', step: 'T1', digits: 1 },
+    { key: 't1', label: 't₁', unit: '°C', desc: 'Nhiệt độ nước ban đầu trong nhiệt lượng kế', step: 'T1', digits: 1 },
     { key: 't2', label: 't₂', unit: '°C', desc: `Nhiệt độ ${info.exo ? 'cực đại' : 'cực tiểu'} sau khi hoà tan`, step: 'T2', digits: 1 },
   ];
 }
@@ -153,7 +153,7 @@ export function getRxRecordRows(subId) {
 /* ------------------------------------------------------------------ */
 
 /**
- * `lab` = { ambient, trueM0c0 } dùng chung cả buổi (cùng một NLK như TN1).
+ * `lab` = { ambient, trueM0c0 } dùng chung cả buổi (cùng một nhiệt lượng kế như TN1).
  * `m0c0Used` = giá trị m₀c₀ sinh viên dùng để tính (từ TN1 hoặc cho sẵn).
  */
 export function createRxState(subId, lab, m0c0Used) {
@@ -484,7 +484,7 @@ export function applyRxAction(state, action, mode = 'practice') {
       if (!neutral) return reject('Thao tác không hợp lệ.');
       const v = action.vessel; // 'waste' | 'b1' | 'cal'
       if (state.burette.open) return reject('Hãy khoá van buret trước khi di chuyển bình.');
-      if (v === 'cal' && state.thermometer.location === 'cal') return reject('Hãy rút nhiệt kế khỏi NLK trước khi di chuyển.');
+      if (v === 'cal' && state.thermometer.location === 'cal') return reject('Hãy rút nhiệt kế khỏi nhiệt lượng kế trước khi di chuyển.');
       if (v === 'b1' && state.thermometer.location === 'b1') return reject('Hãy rút nhiệt kế khỏi Becher 1 trước khi di chuyển.');
       const next = {
         ...state,
@@ -509,7 +509,7 @@ export function applyRxAction(state, action, mode = 'practice') {
     /* ------------------------- Chất rắn / cân ----------------------- */
     case 'SCOOP': {
       if (neutral) return reject('Thao tác không hợp lệ.');
-      if (state.dish.added) return reject('Đã cho chất rắn vào NLK rồi.');
+      if (state.dish.added) return reject('Đã cho chất rắn vào nhiệt lượng kế rồi.');
       if (state.records.m || (cur !== 'WEIGH' && !exam)) return reject('Đã cân và ghi m – không thay đổi lượng cân nữa.');
       const remain = RX_CONST.TARGET_MASS - state.dish.g;
       const add = remain > 1.4 ? rand(0.7, 1.2) : remain > 0.35 ? rand(0.18, 0.4) : rand(0.02, 0.07);
@@ -569,7 +569,7 @@ export function applyRxAction(state, action, mode = 'practice') {
           step: Math.max(state.step, at('STIR')),
           events: event(`Cho ${state.info.formula}`),
         },
-        `Đã cho ${g.toFixed(2)} g ${state.info.solid} vào NLK. Khuấy để chất rắn tan hết.`
+        `Đã cho ${g.toFixed(2)} g ${state.info.solid} vào nhiệt lượng kế. Khuấy để chất rắn tan hết.`
       );
     }
 
@@ -579,7 +579,7 @@ export function applyRxAction(state, action, mode = 'practice') {
       if (state.b1.ml === 0) return reject('Becher 1 đang trống.');
       if (state.thermometer.location === 'b1') return reject('Hãy rút nhiệt kế ra khỏi Becher 1 trước khi đổ.');
       if (state.step < at('MIX')) {
-        return reject('Chưa đến bước này: cần có HCl trong NLK và đã ghi t₂ trước khi trộn.', 'ORDER_MIX_EARLY');
+        return reject('Chưa đến bước này: cần có HCl trong nhiệt lượng kế và đã ghi t₂ trước khi trộn.', 'ORDER_MIX_EARLY');
       }
       const c = state.cal;
       const mB = state.b1.ml * RX_CONST.SOLN_DENSITY;
@@ -607,7 +607,7 @@ export function applyRxAction(state, action, mode = 'practice') {
           step: at('STIR'),
           events: event('Trộn NaOH + HCl'),
         },
-        'Đã đổ nhanh NaOH vào HCl trong NLK. Khuấy đều ngay!'
+        'Đã đổ nhanh NaOH vào HCl trong nhiệt lượng kế. Khuấy đều ngay!'
       );
     }
 
@@ -622,7 +622,7 @@ export function applyRxAction(state, action, mode = 'practice') {
           step: cur === 'STIR' && afterMix ? state.step + 1 : state.step,
           events: event('Khuấy'),
         },
-        afterMix ? 'Đang khuấy đều… Theo dõi nhiệt kế đến khi đạt cực trị.' : 'Đang khuấy dung dịch trong NLK…'
+        afterMix ? 'Đang khuấy đều… Theo dõi nhiệt kế đến khi đạt cực trị.' : 'Đang khuấy dung dịch trong nhiệt lượng kế…'
       );
     }
 

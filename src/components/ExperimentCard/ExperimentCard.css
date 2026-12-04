@@ -81,3 +81,17 @@
   font-weight: 600;
   color: var(--accent-green);
 }
+
+.exp-card-header {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.exp-code,
+.exp-status {
+  white-space: nowrap;
+}
+.exp-code,
+.exp-status {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+}

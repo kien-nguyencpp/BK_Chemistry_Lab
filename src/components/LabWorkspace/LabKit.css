@@ -34,15 +34,32 @@
 }
 
 /* ---------- Thanh công cụ ---------- */
+/* Thanh công cụ chia 3 ô thẳng hàng với 3 cột bên dưới (Quy trình | Bàn | Đo đọc) */
 .lab-toolbar {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 296px;
+  gap: 12px;
+  align-items: stretch;
+}
+.tb-cell {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   padding: 8px 10px;
   background: #fff;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.tb-cell--mode .seg {
+  flex: 1;
+}
+.tb-cell--mode .seg button {
+  flex: 1;
+}
+.tb-cell--ctl {
+  justify-content: space-between;
 }
 .seg {
   display: inline-flex;
@@ -70,11 +87,12 @@
   color: #6d28d9;
 }
 .tb-progress {
-  flex: 1;
   min-width: 0;
-  display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
   gap: 5px;
+  padding: 8px 16px;
 }
 .tb-title {
   display: flex;
@@ -883,6 +901,9 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1240px) {
+  .lab-toolbar {
+    grid-template-columns: 250px minmax(0, 1fr) 290px;
+  }
   .lab-grid {
     grid-template-columns: minmax(0, 1fr) 290px;
     grid-template-areas:
@@ -899,11 +920,11 @@
     grid-template-areas: 'stage' 'side' 'proc';
   }
   .lab-toolbar {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr 1fr;
   }
   .tb-progress {
     order: 5;
-    flex-basis: 100%;
+    grid-column: 1 / -1;
   }
 }
 
@@ -1183,5 +1204,79 @@
 @keyframes stirSpin {
   to {
     transform: scaleX(-1);
+  }
+}
+
+/* Màu chỉ thị loang khi giọt NaOH rơi vào */
+.bench-svg .bloom {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: bloomSpread 1.8s ease-out forwards;
+}
+.bench-svg .bloom--b {
+  animation-duration: 2.3s;
+  animation-delay: 0.08s;
+}
+@keyframes bloomSpread {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0.95;
+  }
+  35% {
+    transform: translateY(8px) scale(2.4);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(26px) scale(5.5);
+    opacity: 0;
+  }
+}
+.bench-svg .plume {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: plumeDrift 3.2s ease-in-out infinite alternate;
+  transition: opacity 0.5s;
+}
+@keyframes plumeDrift {
+  from {
+    transform: translateX(-3px) scale(0.95, 1);
+  }
+  to {
+    transform: translateX(4px) scale(1.1, 1.15);
+  }
+}
+
+/* Lắc đảo bình định mức */
+.bench-svg .flip-anim {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: flipFlask 1s ease-in-out;
+}
+@keyframes flipFlask {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-60px) rotate(180deg);
+  }
+  60% {
+    transform: translateY(-60px) rotate(150deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.tb-cell--ctl > .ghost-btn:only-child {
+  margin-left: auto;
+}
+
+.bench-svg .wash-stream {
+  stroke-dasharray: 6 5;
+  animation: washFlow 0.35s linear infinite;
+}
+@keyframes washFlow {
+  to {
+    stroke-dashoffset: -11;
   }
 }

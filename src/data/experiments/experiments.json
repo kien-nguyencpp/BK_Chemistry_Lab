@@ -5,7 +5,7 @@
     "title": "Xác định nhiệt phản ứng",
     "shortDesc": "Gồm 4 thí nghiệm: TN1 (Tìm m₀c₀), TN2 (Nhiệt trung hòa HCl + NaOH), TN3 (Nhiệt hòa tan CuSO₄ khan), TN4 (Nhiệt hòa tan NH₄Cl).",
     "status": "ready",
-    "statusLabel": "Sẵn sàng (TN1–TN4)",
+    "statusLabel": "Sẵn sàng · 4 TN",
     "isDemo": true,
     "demoNote": "Bài 2 gồm 4 thí nghiệm con (TN1–TN4) đã hoàn thiện mô phỏng 2D tương tác.",
     "objectives": [
@@ -65,7 +65,7 @@
       {
         "id": 2,
         "title": "Rót nước nóng & Đo t₂",
-        "instruction": "Rót 50 ml nước nóng (~60°C) vào nhiệt lượng kế. Chờ ~2 phút để NLK cân bằng nhiệt với nước nóng, đọc và ghi t₂."
+        "instruction": "Rót 50 ml nước nóng (~60°C) vào nhiệt lượng kế. Chờ ~2 phút để nhiệt lượng kế cân bằng nhiệt với nước nóng, đọc và ghi t₂."
       },
       {
         "id": 3,
@@ -135,7 +135,7 @@
     "title": "Xác định bậc phản ứng",
     "shortDesc": "Đo thời gian xuất hiện kết tủa lưu huỳnh khi thay đổi nồng độ Na₂S₂O₃ và H₂SO₄ để xác định bậc phản ứng m, n.",
     "status": "ready",
-    "statusLabel": "Sẵn sàng (TN1–TN2)",
+    "statusLabel": "Sẵn sàng · 2 TN",
     "isDemo": false,
     "demoNote": "",
     "objectives": [
@@ -149,7 +149,7 @@
     "equipment": [
       "3 buret: H₂SO₄ 0,4M (25 ml), Na₂S₂O₃ 0,1M (25 ml), nước cất (50 ml)",
       "Ống nghiệm, giá ống nghiệm, bình tam giác 100 ml",
-      "Tờ giấy trắng có đánh dấu X, đồng hồ bấm giây, bình tia nước cất"
+      "Đồng hồ bấm giây, bình tia nước cất"
     ],
     "safety": [
       "SO₂ sinh ra có mùi hắc – làm ở nơi thoáng, không ngửi trực tiếp.",
@@ -186,8 +186,8 @@
       },
       {
         "id": 3,
-        "title": "Đặt bình lên tờ giấy X",
-        "instruction": "Đặt bình tam giác lên tờ giấy trắng có dấu X để quan sát qua đáy bình."
+        "title": "Đưa bình về vị trí quan sát",
+        "instruction": "Đặt bình tam giác ở vị trí quan sát, sẵn sàng đổ và bấm giờ."
       },
       {
         "id": 4,
@@ -197,7 +197,7 @@
       {
         "id": 5,
         "title": "Dừng khi vừa đục",
-        "instruction": "Khi dung dịch vừa chớm đục (dấu X bắt đầu mờ) thì bấm dừng, ghi Δt."
+        "instruction": "Quan sát sát thành bình: khi dung dịch vừa chớm đục thì bấm dừng, ghi Δt."
       },
       {
         "id": 6,
@@ -277,14 +277,13 @@
     "id": "exp-03",
     "code": "Bài 8 • Phân Tích Thể Tích",
     "title": "Chuẩn độ axit – bazơ",
-    "shortDesc": "Dựng đường cong chuẩn độ HCl bằng NaOH, chuẩn độ HCl và CH₃COOH với phenolphtalein và metyl da cam (buret, pipet bầu 10 ml, erlen).",
+    "shortDesc": "Chuẩn độ HCl với phenolphtalein và metyl da cam, chuẩn độ CH₃COOH với hai chỉ thị (buret, pipet bầu 10 ml, erlen).",
     "status": "ready",
-    "statusLabel": "Sẵn sàng (TN1–TN4)",
+    "statusLabel": "Sẵn sàng · 3 TN",
     "isDemo": false,
     "demoNote": "",
     "objectives": [
       "Thành thạo kỹ thuật buret (xả bọt khí, chỉnh vạch 0, đọc mặt khum), pipet bầu + quả bóp và erlen.",
-      "Dựng đường cong chuẩn độ axit mạnh – bazơ mạnh, xác định điểm tương đương và bước nhảy pH (TN1).",
       "Xác định nồng độ HCl với chỉ thị phenolphtalein (TN2) và metyl da cam (TN3).",
       "Hiểu vì sao chuẩn độ axit yếu CH₃COOH phải dùng phenolphtalein, không dùng metyl da cam (TN4)."
     ],
@@ -293,23 +292,15 @@
     "equipment": [
       "Buret 25 ml, giá buret, cốc hứng",
       "Pipet bầu 10 ml + quả bóp cao su, ống đong 10 ml",
-      "Erlen 250 ml, becher 250 ml, máy khuấy từ, máy đo pH",
+      "Erlen 250 ml",
       "NaOH 0,1N (dung dịch chuẩn), HCl và CH₃COOH chưa biết nồng độ, phenolphtalein, metyl da cam"
     ],
     "safety": [
       "Không hút axit, kiềm bằng miệng – luôn dùng quả bóp.",
       "NaOH và axit gây bỏng: dính da phải rửa ngay bằng nhiều nước.",
-      "Rửa và tráng buret bằng chính dung dịch NaOH trước khi nạp.",
-      "Rửa điện cực pH bằng nước cất sau khi đo, không để điện cực khô."
+      "Rửa và tráng buret bằng chính dung dịch NaOH trước khi nạp."
     ],
     "subExperiments": [
-      {
-        "id": "tn1",
-        "code": "TN1",
-        "title": "Đường cong chuẩn độ HCl bằng NaOH",
-        "short": "Đường cong chuẩn độ (máy pH)",
-        "status": "ready"
-      },
       {
         "id": "tn2",
         "code": "TN2",
@@ -360,11 +351,6 @@
       },
       {
         "id": 6,
-        "title": "TN1 – đường cong",
-        "instruction": "Pipet 10 ml HCl vào becher trên máy khuấy từ, nhúng điện cực pH, thêm NaOH theo từng thể tích và ghi pH; vẽ pH theo V."
-      },
-      {
-        "id": 7,
         "title": "Tính kết quả",
         "instruction": "C_axit = 0,1·V_NaOH/10. Tính trung bình và độ ngờ; so sánh hai chất chỉ thị."
       }
@@ -441,6 +427,132 @@
         ],
         "correctIndex": 1,
         "explanation": "Với dung dịch trong suốt đọc ở đáy mặt khum; giọt còn lại ở đầu pipet bầu đã được tính khi hiệu chuẩn, không thổi ra."
+      }
+    ]
+  },
+  {
+    "id": "exp-final",
+    "code": "Kiểm tra cuối kì",
+    "title": "Pha loãng & chuẩn độ HCl",
+    "shortDesc": "Bài kiểm tra thực hành: YC1 pha 100 ml HCl 0,1N từ HCl gốc bằng pipet bầu và bình định mức; YC2 chuẩn độ lại chính dung dịch vừa pha bằng NaOH 0,1N.",
+    "status": "ready",
+    "statusLabel": "Sẵn sàng · 2 yêu cầu",
+    "isDemo": false,
+    "demoNote": "",
+    "objectives": [
+      "Tính đúng thể tích HCl gốc cần lấy theo định luật pha loãng C₀V₀ = CV.",
+      "Thao tác chuẩn pipet bầu và bình định mức: chỉnh vạch mặt khum, định mức từng giọt, lắc đảo đều.",
+      "Chuẩn độ dung dịch vừa pha bằng NaOH 0,1N (phenolphtalein) để kiểm tra nồng độ thật."
+    ],
+    "theory": "Khi pha loãng, số đương lượng chất tan không đổi: C₀·V₀ = C·V ⇒ V₀ = C·V/C₀. Để pha 100 ml HCl 0,1N từ HCl gốc C₀ cần lấy V₀ = 10/C₀ ml bằng pipet bầu, cho vào bình định mức 100 ml rồi thêm nước cất đến vạch và lắc đảo đều. Nồng độ dung dịch pha được kiểm tra bằng chuẩn độ với NaOH 0,1N: C_HCl = 0,1·V_NaOH/10.",
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "equipment": [
+      "HCl gốc (0,5N / 1N / 2N – đề cho), nước cất, bình tia",
+      "Pipet bầu 5 ml, 10 ml, 20 ml + quả bóp; bình định mức 100 ml có nắp",
+      "Buret 25 ml, giá buret, cốc hứng, pipet bầu 10 ml, erlen 250 ml",
+      "NaOH 0,1N (dung dịch chuẩn), phenolphtalein"
+    ],
+    "safety": [
+      "HCl đặc bốc khói và gây bỏng: luôn dùng quả bóp, không hút bằng miệng.",
+      "Cho axit vào bình trước rồi mới thêm nước.",
+      "Dính axit, kiềm lên da phải rửa ngay bằng nhiều nước."
+    ],
+    "subExperiments": [
+      {
+        "id": "yc1",
+        "code": "YC1",
+        "title": "Pha 100 ml HCl 0,1N",
+        "short": "Pha loãng HCl",
+        "status": "ready"
+      },
+      {
+        "id": "yc2",
+        "code": "YC2",
+        "title": "Chuẩn độ dung dịch HCl vừa pha",
+        "short": "Chuẩn độ HCl vừa pha",
+        "status": "ready"
+      }
+    ],
+    "steps": [
+      {
+        "id": 1,
+        "title": "Tính V₀",
+        "instruction": "V₀ = 0,1·100/C₀ (ml HCl gốc)."
+      },
+      {
+        "id": 2,
+        "title": "Lấy HCl gốc",
+        "instruction": "Chọn pipet bầu đúng V₀, hút HCl gốc lên trên vạch, chỉnh đáy mặt khum chạm vạch mức rồi xả vào bình định mức 100 ml."
+      },
+      {
+        "id": 3,
+        "title": "Định mức",
+        "instruction": "Thêm nước cất bằng bình tia đến gần vạch, nhỏ từng giọt đến khi đáy mặt khum chạm vạch mức."
+      },
+      {
+        "id": 4,
+        "title": "Lắc đều",
+        "instruction": "Đậy nắp, đảo ngược bình nhiều lần cho dung dịch đồng nhất."
+      },
+      {
+        "id": 5,
+        "title": "Chuẩn độ",
+        "instruction": "Lấy 10,00 ml dung dịch vừa pha vào erlen, thêm nước cất và phenolphtalein, chuẩn độ bằng NaOH 0,1N đến hồng nhạt bền. Làm 2 lần."
+      },
+      {
+        "id": 6,
+        "title": "Tính kết quả",
+        "instruction": "C_HCl = 0,1·V̄_NaOH/10, so sánh với 0,1N."
+      }
+    ],
+    "sampleQuiz": [
+      {
+        "id": "q1",
+        "question": "Cần pha 100 ml HCl 0,1N từ HCl 2N. Thể tích HCl 2N cần lấy là:",
+        "options": [
+          "2 ml",
+          "5 ml",
+          "10 ml",
+          "20 ml"
+        ],
+        "correctIndex": 1,
+        "explanation": "V₀ = 0,1·100/2 = 5 ml."
+      },
+      {
+        "id": "q2",
+        "question": "Khi định mức lỡ cho nước quá vạch mức, phải làm gì?",
+        "options": [
+          "Hút bớt dung dịch ra đến vạch",
+          "Thêm vài giọt HCl gốc",
+          "Đổ bỏ, rửa bình và pha lại",
+          "Cứ dùng, sai số không đáng kể"
+        ],
+        "correctIndex": 2,
+        "explanation": "Hút bớt ra sẽ lấy mất cả chất tan; dung dịch đã loãng hơn yêu cầu nên phải pha lại."
+      },
+      {
+        "id": "q3",
+        "question": "Vì sao phải đậy nắp và lắc đảo bình định mức nhiều lần?",
+        "options": [
+          "Để dung dịch nguội",
+          "Để dung dịch đồng nhất, mẫu lấy ra đại diện cho cả bình",
+          "Để đuổi khí HCl",
+          "Không cần thiết"
+        ],
+        "correctIndex": 1,
+        "explanation": "Axit đặc nằm dưới, nước nằm trên; không lắc đều thì nồng độ mỗi chỗ một khác."
+      },
+      {
+        "id": "q4",
+        "question": "Chuẩn độ 10,00 ml dung dịch vừa pha hết 9,85 ml NaOH 0,1N. Dung dịch đã pha:",
+        "options": [
+          "Đúng 0,1N",
+          "Loãng hơn 0,1N (0,0985N)",
+          "Đặc hơn 0,1N (0,1015N)",
+          "Không kết luận được"
+        ],
+        "correctIndex": 1,
+        "explanation": "C = 0,1·9,85/10 = 0,0985N < 0,1N – có thể đã định mức quá vạch hoặc lấy thiếu HCl gốc."
       }
     ]
   }

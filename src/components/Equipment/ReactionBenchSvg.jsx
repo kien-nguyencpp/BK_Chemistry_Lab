@@ -20,7 +20,7 @@ import {
   ThermoStand,
   WeighBoat,
 } from './labParts';
-import { CAL_GEOM } from './labGeom';
+import { CAL_GEOM, STAND_BASE_H } from './labGeom';
 import { HoldButton } from './BenchPads';
 
 const W = 960;
@@ -77,14 +77,17 @@ export default function ReactionBenchSvg({ state, onAction, guideTarget, exam, o
   /* ----------------------- vị trí động ----------------------- */
   const vx = (v) => (state[v].pos === 'slot' ? SLOT_X : T2.home[v]);
   const calX = neutral ? vx('cal') : T3.calX;
+  // Dụng cụ đặt dưới buret thì đứng trên đế giá
+  const vy = (v) => (neutral && state[v]?.pos === 'slot' ? BENCH_Y - STAND_BASE_H : BENCH_Y);
+  const calY = vy('cal');
 
   const thermoIn = {
-    b1: neutral ? { x: vx('b1') + 18, y: BENCH_Y - 12 } : null,
-    cal: { x: calX + CAL_GEOM.thermoIn.x, y: BENCH_Y + CAL_GEOM.thermoIn.y },
+    b1: neutral ? { x: vx('b1') + 18, y: vy('b1') - 12 } : null,
+    cal: { x: calX + CAL_GEOM.thermoIn.x, y: calY + CAL_GEOM.thermoIn.y },
   };
   const thermoRest = { x: neutral ? T2.thermoX : T3.thermoX, y: BENCH_Y - 50 };
   const rodRest = { x: neutral ? T2.rodX : T3.rodX, y: BENCH_Y - 8 };
-  const rodIn = { x: calX + CAL_GEOM.stirIn.x, y: BENCH_Y + CAL_GEOM.stirIn.y };
+  const rodIn = { x: calX + CAL_GEOM.stirIn.x, y: calY + CAL_GEOM.stirIn.y };
 
   const vesselZone = (v) => {
     const x = v === 'cal' ? calX : vx(v);
@@ -212,10 +215,10 @@ export default function ReactionBenchSvg({ state, onAction, guideTarget, exam, o
   const b = state.burette;
   const slot = neutral ? rxSlotVessel(state) : null;
   const surfaceY = (v) => {
-    if (v === 'cal') return BENCH_Y + CAL_GEOM.innerBottom - Math.min(150, state.cal.ml) * CAL_GEOM.mlPx;
-    if (v === 'b1') return BENCH_Y - 4 - Math.min(100, state.b1.ml);
-    if (v === 'waste') return BENCH_Y - (4 + Math.min(100, state.waste.ml)) * 0.72;
-    return BENCH_Y - 4;
+    if (v === 'cal') return calY + CAL_GEOM.innerBottom - Math.min(150, state.cal.ml) * CAL_GEOM.mlPx;
+    if (v === 'b1') return vy('b1') - 4 - Math.min(100, state.b1.ml);
+    if (v === 'waste') return vy('waste') - (4 + Math.min(100, state.waste.ml)) * 0.72;
+    return BENCH_Y - STAND_BASE_H - 2;
   };
   const burColor = b?.reagent === 'HCl' ? 'rgba(254,215,170,0.75)' : 'rgba(196,181,253,0.7)';
   const flowEnd = surfaceY(slot);
@@ -265,29 +268,29 @@ export default function ReactionBenchSvg({ state, onAction, guideTarget, exam, o
 
             {/* Giá + buret */}
             <g transform={`translate(${SLOT_X}, ${BENCH_Y})`}>
-              <BuretteStand rodX={78} height={BENCH_Y + 10} clampY={TIP_Y - BENCH_Y - 92} />
+              <BuretteStand rodX={78} height={BENCH_Y + 10} clampY={TIP_Y - BENCH_Y - 92} baseLeft={112} />
             </g>
-            <Shadow x={T2.home.waste} y={BENCH_Y} rx={40} />
-            <Shadow x={vx('b1')} y={BENCH_Y} rx={60} />
-            <Shadow x={calX} y={BENCH_Y + 1} rx={115} />
+            <Shadow x={vx('waste')} y={vy('waste')} rx={40} />
+            <Shadow x={vx('b1')} y={vy('b1')} rx={60} />
+            <Shadow x={calX} y={calY + 1} rx={115} />
 
             {/* Cốc hứng */}
-            <g className={cls('waste')} style={{ transform: poseOf('waste', { x: vx('waste'), y: BENCH_Y }) }} onPointerDown={startDrag('waste', { x: vx('waste'), y: BENCH_Y })}>
+            <g className={cls('waste')} style={{ transform: poseOf('waste', { x: vx('waste'), y: vy('waste') }) }} onPointerDown={startDrag('waste', { x: vx('waste'), y: vy('waste') })}>
               <Beaker100 volumeMl={state.waste.ml} color="rgba(203,213,225,0.7)" label="Hứng" scale={0.72} fast />
             </g>
-            {/* NLK */}
+            {/* Nhiệt lượng kế */}
             <g
               className={cls('cal', state.thermometer.location === 'cal' ? 'is-static' : '')}
-              style={{ transform: poseOf('cal', { x: calX, y: BENCH_Y }) }}
-              onPointerDown={state.thermometer.location === 'cal' ? undefined : startDrag('cal', { x: calX, y: BENCH_Y })}
+              style={{ transform: poseOf('cal', { x: calX, y: calY }) }}
+              onPointerDown={state.thermometer.location === 'cal' ? undefined : startDrag('cal', { x: calX, y: calY })}
             >
               <Calorimeter volumeMl={state.cal.ml} color={CLEAR} fast={Boolean(b.open)} />
             </g>
             {/* Becher 1 */}
             <g
               className={cls('b1', state.thermometer.location === 'b1' ? 'is-static' : '')}
-              style={{ transform: poseOf('b1', { x: vx('b1'), y: BENCH_Y }) }}
-              onPointerDown={state.thermometer.location === 'b1' ? undefined : startDrag('b1', { x: vx('b1'), y: BENCH_Y })}
+              style={{ transform: poseOf('b1', { x: vx('b1'), y: vy('b1') }) }}
+              onPointerDown={state.thermometer.location === 'b1' ? undefined : startDrag('b1', { x: vx('b1'), y: vy('b1') })}
             >
               <Beaker100 volumeMl={state.b1.ml} color={CLEAR} fast={Boolean(b.open)} />
             </g>
@@ -399,9 +402,9 @@ export default function ReactionBenchSvg({ state, onAction, guideTarget, exam, o
         {/* Nhãn */}
         {(neutral
           ? [
-              { x: T2.home.waste, t: `Cốc hứng` },
+              { x: vx('waste'), t: `Cốc hứng` },
               { x: vx('b1'), t: `Becher 1 · ${state.b1.ml.toFixed(1)} ml` },
-              { x: calX + (state.cal.pos === 'slot' ? 30 : 0), t: `NLK · ${state.cal.ml.toFixed(1)} ml` },
+              { x: calX + (state.cal.pos === 'slot' ? 30 : 0), t: `Nhiệt lượng kế · ${state.cal.ml.toFixed(1)} ml` },
               { x: T2.thermoX, t: 'Nhiệt kế' },
               { x: T2.rodX - 6, t: 'Đũa' },
             ]

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import PhChart from '../Equipment/PhChart';
 import { INDICATORS, TIT, TIT_INFO, concFromV, curveEquivalence, diagnoseTit } from '../../simulation/titrationEngine';
+import { RichText, Tex } from '../Math/Tex';
+import CalcBlock from './CalcBlock';
 import './ResultPanel.css';
 
 const fmt = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
+const tx = (v, d = 2) => fmt(v, d).replace(',', '{,}');
 
 const NOTES = {
   tn1: [
@@ -15,7 +18,12 @@ const NOTES = {
   tn2: [
     'Phenolphtalein không màu trong axit, chuyển hồng nhạt khi pH > 8,2. Dừng ở hồng nhạt bền ~30 giây; hồng đậm là đã thừa NaOH.',
     'Lắc erlen liên tục: màu hồng cục bộ chỗ giọt rơi biến mất khi lắc thì chưa phải điểm cuối.',
-    'C_HCl = C_NaOH·V_NaOH/V_HCl; kết quả ghi dạng C = C̄ ± ΔC.',
+    '$C_{\\ce{HCl}} = \\dfrac{C_{\\ce{NaOH}}V_{\\ce{NaOH}}}{V_{\\ce{HCl}}}$; kết quả ghi dạng $C = \\overline{C} \\pm \\Delta C$.',
+  ],
+  yc2: [
+    'Dung dịch HCl chuẩn độ chính là dung dịch bạn vừa pha ở Yêu cầu 1: nếu pha sai (sai pipet, quá vạch, không lắc đều) thì kết quả chuẩn độ sẽ lệch khỏi 0,1N.',
+    'Dùng phenolphtalein, dừng ở hồng nhạt bền ~30 giây. Làm ít nhất 2 lần, hai thể tích NaOH không lệch nhau quá 0,1 ml.',
+    '$C_{\\ce{HCl}} = \\dfrac{C_{\\ce{NaOH}}V_{\\ce{NaOH}}}{V_{\\ce{HCl}}}$; so sánh với 0,1N để đánh giá chất lượng dung dịch đã pha.',
   ],
   tn3: [
     'Metyl da cam đỏ trong axit, chuyển cam ở pH ≈ 4 và vàng khi pH > 4,4. Dừng khi dung dịch vừa chuyển sang cam.',
@@ -74,7 +82,7 @@ function Notes({ subId }) {
       <h3>4. Ý nghĩa & lưu ý khi thi</h3>
       <ul>
         {NOTES[subId].map((n) => (
-          <li key={n}>{n}</li>
+          <RichText key={n} as="li" text={n} />
         ))}
       </ul>
     </div>
@@ -131,9 +139,11 @@ function CurveResult({ labData, onRetry }) {
               <li>
                 Bước nhảy pH lớn nhất giữa V = {fmt(eq.from.V)} ml (pH {fmt(eq.from.pH)}) và V = {fmt(eq.to.V)} ml (pH {fmt(eq.to.pH)}).
               </li>
-              <li className="mono">V_tđ ≈ ({fmt(eq.from.V)} + {fmt(eq.to.V)})/2 = {fmt(veq)} ml</li>
-              <li className="mono">
-                C_HCl = 0,1·{fmt(veq)}/10 = {fmt(C, 4)} N
+              <li>
+                <Tex>{`V_{\\text{tđ}} \\approx \\dfrac{${tx(eq.from.V)} + ${tx(eq.to.V)}}{2} = ${tx(veq)}\\ \\text{ml}`}</Tex>
+              </li>
+              <li>
+                <Tex>{`C_{\\ce{HCl}} = \\dfrac{0{,}1 \\cdot ${tx(veq)}}{10} = ${tx(C, 4)}\\ \\text{N}`}</Tex>
               </li>
             </ol>
           </div>
@@ -160,7 +170,6 @@ function CurveResult({ labData, onRetry }) {
 }
 
 function TitrResult({ labData, onRetry }) {
-  const [input, setInput] = useState('');
   const [checked, setChecked] = useState(false);
   const { subId, trials = [], params, mistakes = [], examMode } = labData;
   const info = TIT_INFO[subId];
@@ -172,10 +181,41 @@ function TitrResult({ labData, onRetry }) {
   const C = Vtb !== null ? concFromV(Vtb) : null;
   const dC = C !== null && Vtb > 0 ? (C * dV) / Vtb : null;
   const target = mixed ? (trials[0] ? concFromV(trials[0].V) : null) : C;
-  const parsed = parseFloat(String(input).replace(',', '.'));
-  const ok = target !== null && Math.abs(parsed - target) <= 0.0006;
   const err = target !== null ? (Math.abs(target - params.Ca) / params.Ca) * 100 : null;
   const g = err !== null ? grade(err) : null;
+  const truthBox = (
+    <>
+        {!checked && target !== null && (
+          <div className="truth truth--locked">
+            <h4>{info.fromDilution ? 'So với nồng độ thật của dung dịch bạn đã pha' : `So với nồng độ thật của chai ${acid}`}</h4>
+            <p className="muted">Mở sau khi bạn kiểm tra kết quả nồng độ ở mục 2 – khi đó sẽ thấy sai số so với giá trị thật và đánh giá tay nghề.</p>
+          </div>
+        )}
+        {checked && target !== null && (
+          <div className="truth">
+            <h4>{info.fromDilution ? 'So với nồng độ thật của dung dịch bạn đã pha' : `So với nồng độ thật của chai ${acid}`}</h4>
+            <p className="mono">
+              Của bạn {fmt(target, 4)} N · Thật {fmt(params.Ca, 4)} N
+            </p>
+            <div className={`grade grade--${g.cls}`}>
+              Sai số {fmt(err, 1)}% · {g.label}
+            </div>
+            {info.fromDilution && (
+              <p className="muted" style={{ marginTop: 6 }}>
+                So với yêu cầu pha 0,1000 N: dung dịch bạn pha lệch {fmt((Math.abs(params.Ca - 0.1) / 0.1) * 100, 1)}%, kết quả chuẩn độ lệch{' '}
+                {fmt((Math.abs(target - 0.1) / 0.1) * 100, 1)}%.
+              </p>
+            )}
+            {mixed && trials[1] && (
+              <div className="feedback-banner feedback-banner--warn" style={{ marginTop: 8 }}>
+                Lần 2 (metyl da cam): V = {fmt(trials[1].V)} ml → C = {fmt(concFromV(trials[1].V), 4)} N, sai{' '}
+                {fmt((Math.abs(concFromV(trials[1].V) - params.Ca) / params.Ca) * 100, 0)}%. Metyl da cam đổi màu ở pH ≈ 4 khi CH₃COOH mới bị trung hoà rất ít – không dùng được cho axit yếu.
+              </div>
+            )}
+          </div>
+        )}
+    </>
+  );
   return (
     <section className="result-grid">
       <div className="detail-card">
@@ -199,7 +239,7 @@ function TitrResult({ labData, onRetry }) {
                 </td>
                 <td>{INDICATORS[t.ind]?.name ?? '—'}</td>
                 <td className="mono">{fmt(t.V)} ml</td>
-                <td className="mono">{fmt(concFromV(t.V), 4)} N</td>
+                <td className="mono">{checked ? `${fmt(concFromV(t.V), 4)} N` : <span className="muted rp-pending">tự tính ↗</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -207,70 +247,47 @@ function TitrResult({ labData, onRetry }) {
         <p className="muted" style={{ marginTop: 8 }}>
           V<sub>{acid}</sub> = {TIT.V_PIPET},00 ml · C<sub>NaOH</sub> = {TIT.C_NAOH} N
         </p>
-        {!mixed && Vtb !== null && (
-          <p className="mono equation-box" style={{ marginTop: 8 }}>
-            V̄ = {fmt(Vtb)} ml ; ΔV = {fmt(dV, 3)} ml
-            <br />C = {fmt(C, 4)} ± {fmt(dC, 4)} N
-          </p>
-        )}
+        {!examMode && truthBox}
       </div>
 
       <div className="detail-card">
         <h3>2. Tự tính nồng độ {acid}</h3>
-        <p className="mono equation-box">
-          C<sub>axit</sub>·V<sub>axit</sub> = C<sub>NaOH</sub>·V<sub>NaOH</sub> ⇒ C<sub>axit</sub> = 0,1·V/10
-        </p>
-        <p className="muted">{mixed ? 'Tính C từ lần chuẩn độ với phenolphtalein (lần 1).' : 'Tính C từ thể tích trung bình V̄ của 2 lần.'}</p>
-        <CheckInput
-          placeholder={`C ${acid} (N), ví dụ 0,1040`}
-          input={input}
-          setInput={(x) => {
-            setInput(x);
-            setChecked(false);
-          }}
-          onCheck={() => setChecked(true)}
-        />
-        {checked && target !== null && (
-          <div className={`feedback-banner ${ok ? 'feedback-banner--ok' : 'feedback-banner--warn'}`} style={{ marginTop: 10 }}>
-            {ok ? 'Chính xác! ' : 'Chưa đúng – xem lời giải với số liệu của bạn: '}
-            <ol className="worked">
-              {mixed ? (
-                <li className="mono">
-                  C = 0,1·{fmt(trials[0].V)}/10 = {fmt(target, 4)} N
-                </li>
-              ) : (
-                <>
-                  <li className="mono">
-                    V̄ = ({Vs.map((x) => fmt(x)).join(' + ')})/{Vs.length} = {fmt(Vtb)} ml
-                  </li>
-                  <li className="mono">
-                    C = 0,1·{fmt(Vtb)}/10 = {fmt(C, 4)} N
-                  </li>
-                  <li className="mono">
-                    ΔC = C·ΔV/V̄ = {fmt(dC, 4)} N
-                  </li>
-                </>
-              )}
-            </ol>
-          </div>
+        {target !== null && (
+          <CalcBlock
+            exam={examMode}
+            formulas={[String.raw`C_{\text{axit}}V_{\text{axit}} = C_{\ce{NaOH}}V_{\ce{NaOH}} \;\Rightarrow\; C_{\text{axit}} = \dfrac{0{,}1 \cdot V_{\ce{NaOH}}}{10{,}00}`]}
+            intro={mixed ? 'Nồng độ đúng tính từ lần chuẩn độ với **phenolphtalein** (lần 1).' : String.raw`Nồng độ tính từ thể tích trung bình $\overline{V}$ của 2 lần.`}
+            finalLabel={`C ${acid}`}
+            finalUnit="N"
+            onChecked={() => setChecked(true)}
+            steps={
+              mixed
+                ? [
+                    { note: 'Lần 1 – phenolphtalein', tex: String.raw`C_{PP} = \dfrac{0{,}1 \cdot ${tx(trials[0].V)}}{10}`, ans: target, unit: 'N', digits: 4, tol: 0.0006, main: true },
+                    ...(trials[1]
+                      ? [
+                          { note: 'Lần 2 – metyl da cam', tex: String.raw`C_{MO} = \dfrac{0{,}1 \cdot ${tx(trials[1].V)}}{10}`, ans: concFromV(trials[1].V), unit: 'N', digits: 4, tol: 0.0006 },
+                          {
+                            note: 'Metyl da cam lệch bao nhiêu % so với phenolphtalein?',
+                            tex: String.raw`\dfrac{|C_{MO} - C_{PP}|}{C_{PP}} \cdot 100`,
+                            ans: (Math.abs(concFromV(trials[1].V) - target) / target) * 100,
+                            unit: '%',
+                            digits: 1,
+                            tol: 1,
+                          },
+                        ]
+                      : []),
+                  ]
+                : [
+                    { note: 'Thể tích NaOH trung bình', tex: String.raw`\overline{V} = \dfrac{${Vs.map((x) => tx(x)).join(' + ')}}{${Vs.length}}`, ans: Vtb, unit: 'ml', digits: 2, tol: 0.006 },
+                    { note: 'Nồng độ axit', tex: String.raw`C = \dfrac{0{,}1 \cdot ${tx(Vtb)}}{10}`, ans: C, unit: 'N', digits: 4, tol: 0.0006, main: true },
+                    { note: 'Sai số tuyệt đối trung bình của thể tích', tex: String.raw`\Delta V = \dfrac{${Vs.map((x) => `|${tx(x)} - ${tx(Vtb)}|`).join(' + ')}}{${Vs.length}}`, ans: dV, unit: 'ml', digits: 3, tol: 0.0015 },
+                    { note: String.raw`Sai số của nồng độ – kết quả ghi $C = \overline{C} \pm \Delta C$`, tex: String.raw`\Delta C = C \cdot \dfrac{\Delta V}{\overline{V}} = ${tx(C, 4)} \cdot \dfrac{${tx(dV, 3)}}{${tx(Vtb)}}`, ans: dC, unit: 'N', digits: 4, tol: 0.00006 },
+                  ]
+            }
+          />
         )}
-        {checked && target !== null && (
-          <div className="truth">
-            <h4>So với nồng độ thật của chai {acid}</h4>
-            <p className="mono">
-              Của bạn {fmt(target, 4)} N · Thật {fmt(params.Ca, 4)} N
-            </p>
-            <div className={`grade grade--${g.cls}`}>
-              Sai số {fmt(err, 1)}% · {g.label}
-            </div>
-            {mixed && trials[1] && (
-              <div className="feedback-banner feedback-banner--warn" style={{ marginTop: 8 }}>
-                Lần 2 (metyl da cam): V = {fmt(trials[1].V)} ml → C = {fmt(concFromV(trials[1].V), 4)} N, sai{' '}
-                {fmt((Math.abs(concFromV(trials[1].V) - params.Ca) / params.Ca) * 100, 0)}%. Metyl da cam đổi màu ở pH ≈ 4 khi CH₃COOH mới bị trung hoà rất ít – không dùng được cho axit yếu.
-              </div>
-            )}
-          </div>
-        )}
+        {examMode && truthBox}
       </div>
       <Diagnosis
         mistakes={mistakes}
