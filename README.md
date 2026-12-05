@@ -14,7 +14,13 @@ Luyện chuẩn độ, pha loãng, đo nhiệt và bấm giờ trước khi vào
 
 </div>
 
-![Trang chủ Mol](docs/home.png)
+<div align="center">
+
+**🌐 Dùng thử: [bkmol.netlify.app](https://bkmol.netlify.app)**
+
+<img src="docs/mol-demo.gif" alt="Demo Mol" width="100%" />
+
+</div>
 
 ## Mol là gì?
 
@@ -49,33 +55,6 @@ Mỗi bài đi theo 4 bước:
 - **Không cần tài khoản:** tiến độ lưu ngay trên trình duyệt (localStorage).
 
 ![Lý thuyết và quy trình](docs/theory.png)
-
-## Chạy trên máy
-
-Cần Node.js 20.19 trở lên.
-
-```bash
-git clone https://github.com/kien-nguyencpp/mol.git
-cd mol
-npm install
-npm run dev        # mở http://localhost:5173
-```
-
-| Lệnh | Việc làm |
-|---|---|
-| `npm run dev` | Chạy bản phát triển, tự tải lại khi sửa code |
-| `npm run build` | Build bản chạy thật vào thư mục `dist/` |
-| `npm run preview` | Xem thử bản build |
-| `npm run lint` | Kiểm tra code bằng oxlint |
-
-## Đưa lên mạng
-
-Mol là trang tĩnh nên không cần máy chủ riêng. Repo đã có sẵn `vercel.json` (lệnh build, thư mục `dist`, header bảo mật và cache):
-
-1. Vào [vercel.com](https://vercel.com) → **Add New → Project** → chọn repo này.
-2. Giữ nguyên cấu hình Vercel tự nhận (Vite) → **Deploy**.
-
-Mỗi lần đẩy code lên nhánh chính, trang sẽ tự cập nhật.
 
 ## Cấu trúc thư mục
 
